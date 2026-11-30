@@ -83,6 +83,22 @@
       "caption": "設置が終わったところ。棚の高さは、入れるものに合わせて決められます。"
     },
     {
+      "type": "ba",
+      "before": "/jisseki/monooki-mae.jpg",
+      "after": "/jisseki/monooki-ato.jpg",
+      "beforeAlt": "組み立て前。砂利の上に物置の土台の枠を置いたところ",
+      "afterAlt": "組み立て後。砂利の上にスチールの物置が立っている",
+      "caption": "砂利の上に組んだ物置。**土台を水平に組んでから**、本体を組み立てました。"
+    },
+    {
+      "type": "ba",
+      "before": "/jisseki/monooki-tekkyo-mae.jpg",
+      "after": "/jisseki/monooki-tekkyo-ato.jpg",
+      "beforeAlt": "解体前。家とブロック塀のあいだに古い物置がある",
+      "afterAlt": "解体後。物置があった場所が空いている",
+      "caption": "家の脇の古い物置を解体して、場所を空けました。"
+    },
+    {
       "type": "h2",
       "id": "can",
       "text": "お受けしていること"

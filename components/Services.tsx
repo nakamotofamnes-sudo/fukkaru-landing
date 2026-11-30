@@ -81,11 +81,13 @@ export const groups: Group[] = [
   {
     id: 'other',
     title: 'その他の代行',
-    note: '物置の設置・解体、買い物の代行',
+    note: '物置の設置・解体、駐車場のライン引き、買い物の代行',
     services: [
       { title: '物置の設置・解体', price: '15,000円〜', desc: 'お庭のスペースを有効に使えます', popular: true , link: '/blog/monooki/' },
       { title: '物置のアンカー固定', price: '10,000円〜', desc: '土・アスファルト・コンクリート。アンカーだけのご依頼も承ります', link: '/blog/monooki-anchor/' },
       { title: 'まだ使える物置の引き取り', price: '8,000円〜', desc: 'サイズにより変わります', link: '/blog/fuji-monooki-hikiteri-ryokin-benriya/' },
+      // 2026-11-30 中元さん「サービスも追加していい」。金額はまだ決まっていないので要お見積り（金額は中元さんが決めてから）
+      { title: '駐車場のライン引き', price: '要お見積り', desc: '白線の引き直し。アスファルトにも、れんが敷きにも引けます' },
       { title: '買い物代行', price: '7,000円〜', desc: '重い物、遠方への買い出しも', link: '/blog/kaimono/' },
     ],
   },
