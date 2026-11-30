@@ -19,6 +19,7 @@ import CouponSlider from '../components/CouponSlider';
 import YouTubeVideos from '../components/YouTubeVideos';
 import BlogTeaser from '../components/BlogTeaser';
 import Kyara from '../components/Kyara';
+import Jisseki from '../components/Jisseki';
 import { ArrowUpRight, ChevronDown, Check } from 'lucide-react';
 
 /* ------------------------------------------------------------------
@@ -267,6 +268,7 @@ const App: React.FC = () => {
       <Problems />
       <Features />
       <Services />
+      <Jisseki />
       <KusakariCalc />
       <Flow />
       <Testimonials />

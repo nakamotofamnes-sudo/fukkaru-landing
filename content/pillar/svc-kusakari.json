@@ -124,6 +124,14 @@
       "caption": "人工芝を張る前の、防草シートを敷いた状態。"
     },
     {
+      "type": "ba",
+      "before": "/jisseki/bousou-mae.jpg",
+      "after": "/jisseki/bousou-ato.jpg",
+      "beforeAlt": "作業前。家とコンクリートの塀のあいだの通路に、草が人の背丈ほど伸びている",
+      "afterAlt": "作業後。同じ通路に防草シートを敷き、ピンで留めたところ",
+      "caption": "家と塀のあいだの通路。**草を刈って地面をならし、防草シートを敷きました。**人工芝や砂利を上に置かない、シートだけの仕上げもできます。"
+    },
+    {
       "type": "photo",
       "need": "木の伐採",
       "src": "/blog/svc-kusakari-bassai.jpg",
