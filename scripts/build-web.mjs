@@ -111,6 +111,16 @@ function head({ title, description, canonical, ogType, css, ld }) {
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">${JSON.stringify(ld)}</script>
   <style>${css}</style>
+<!-- Google tag (gtag.js) -->
+<script>try{if(localStorage.getItem('fukkaru_cookie')==='no'){window['ga-disable-G-Z092NPG2MW']=true}}catch(e){}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z092NPG2MW"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-Z092NPG2MW');
+</script>
+<script src="/cookie.js" defer></script>
 </head>
 <body>
   <header class="header">
