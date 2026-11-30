@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import InstagramFeed from './InstagramFeed';
 import { ChevronDown, Instagram, Star } from 'lucide-react';
-import { BUNRUI, CURAMA, reviews, type Bunrui, type Review } from './kuchikomi';
+import { BUNRUI, reviews, type Bunrui, type Review } from './kuchikomi';
 
 // 2026-11-21 作り直し（中元さん「口コミを、よりお客様が見やすく」）。
 // 前の形は、どの口コミも1行で「…」と切れていて、9件読むのに9回押す必要があった。
@@ -80,7 +80,7 @@ const ReviewCard: React.FC<{ review: Review; hidden?: boolean }> = ({ review, hi
         </span>
         <span className="min-w-0 flex-1 text-[14px] font-semibold text-ink-900">{review.author}</span>
         <span className="shrink-0 text-right text-[12px] leading-snug text-ink-500">
-          {review.date ?? review.source}
+          {review.date}
         </span>
       </div>
     </article>
@@ -110,17 +110,7 @@ const Testimonials: React.FC = () => {
           <span className="eyebrow">Reviews</span>
           <h2 className="h-section">お客様の声</h2>
           <p className="lede">
-            実際にご依頼いただいた方から届いた口コミです。作業の種類で絞り込めます。長い口コミは「続きを読む」で全文が開きます。
-          </p>
-          <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-ink-700">
-            <span className="flex gap-0.5 text-accent" aria-hidden="true">
-              {[0, 1, 2, 3, 4].map((i) => (
-                <Star key={i} size={15} fill="currentColor" strokeWidth={0} />
-              ))}
-            </span>
-            <span>
-              くらしのマーケットの評価 <strong className="text-ink-900">{CURAMA.hoshi}</strong><span className="whitespace-nowrap">（口コミ{CURAMA.kensu}件・{CURAMA.hi}時点）</span>
-            </span>
+            実際にご依頼いただいた方から届いた口コミ（{reviews.length}件）です。作業の種類で絞り込めます。長い口コミは「続きを読む」で全文が開きます。
           </p>
         </div>
 

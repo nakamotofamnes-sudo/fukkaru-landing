@@ -22,7 +22,7 @@ export interface Review {
   bunrui: Bunrui;
   text: string;
   reply?: string;
-  source: 'くらしのマーケット' | 'Google';
+  source: 'kuchikomi-site' | 'google';  // 控え。画面には出さない
 }
 
 export const BUNRUI: { key: Bunrui; title: string }[] = [
@@ -33,10 +33,10 @@ export const BUNRUI: { key: Bunrui; title: string }[] = [
   { key: 'sonota', title: 'そのほか' },
 ];
 
-// くらしのマーケットの評価（2026-11-30 に中元さんが貼ってくださったページの数字）
-export const CURAMA = { hoshi: '4.97', kensu: 49, hi: '2026年11月30日' };
+// 口コミをいただいた場所（くらしのマーケット）の名前・評価は画面に出さない（11/30 中元さん「お客がそっちに行ってしまうから」）。
+// source はこのファイルの中の控え。画面には出していない。
 
-const C = 'くらしのマーケット' as const;
+const C = 'kuchikomi-site' as const;
 
 // 並び：はじめに目に入る数件は、何をどう頼んで、どうだったかが分かる長めの口コミ。そのあとは新しい順
 export const reviews: Review[] = [
@@ -44,7 +44,7 @@ export const reviews: Review[] = [
     id: 1,
     author: '安田小夜子様',
     bunrui: 'sonota',
-    source: 'Google',
+    source: 'google',
     text: 'とても誠実な人柄で頼みごと以上の仕事ぶりでした。もう二回目でしたが高齢者にはいろいろできないことがあり、またリピートしたいです。',
     reply: 'この度もご依頼いただき、そして温かいお言葉まで本当にありがとうございます！お役に立てたようで何よりです。高齢の方々だとどうしても大変な作業用が増えてしまうと思いますので、またお困りごとがありましたら、どうぞ遠慮なくお声掛けください。必要なことは何でもこちらでサポートいたします。引き続きよろしくお願いいたします^_^',
   },
