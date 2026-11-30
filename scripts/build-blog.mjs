@@ -851,6 +851,7 @@ function dougaLd(v, slug) {
 
 // 記事のページに入っていなかったので、記事ごとの読まれ方が GA4 に1つも出ていなかった（pagePath は「/」だけ）
 const GA4_TAG = `<!-- Google tag (gtag.js) -->
+<script>try{if(localStorage.getItem('fukkaru_cookie')==='no'){window['ga-disable-G-Z092NPG2MW']=true}}catch(e){}</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z092NPG2MW"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -858,7 +859,8 @@ const GA4_TAG = `<!-- Google tag (gtag.js) -->
   gtag('js', new Date());
 
   gtag('config', 'G-Z092NPG2MW');
-</script>`;
+</script>
+<script src="/cookie.js" defer></script>`;
 
 function pageShell({ title, description, canonical, ogType, extraHead, bodyHtml, ogImage }) {
   return `<!doctype html>
