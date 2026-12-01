@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 // HP制作の記事（/web/ の下・2026-11-15〜）は別のファイルで作る
 import { buildWeb, webSitemapEntries } from './build-web.mjs';
+import { articlePhoto, articleVideo, renderBA, renderPhoto } from './article-media.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -275,8 +276,8 @@ function midashi(block, tag) {
 
 function renderBlock(block, regularCare = false) {
   if (block.type === 'soudan') return renderSoudan();
-  if (block.type === 'photo') return renderPhoto(block);
-  if (block.type === 'ba') return renderBA(block);
+  if (block.type === 'photo') return renderPhoto(block, esc, inline);
+  if (block.type === 'ba') return renderBA(block, esc, inline);
   // 草刈りの料金めやす（2026-09-19）。中身は public/tools/kusakari-calc.js
   // 空き家のセルフチェック（2026-11-19）。中身は public/tools/akiya-check.js
   if (block.type === 'akiyaCheck') return '<div data-akiya-check></div><script src="/tools/akiya-check.js?v=20261119" defer></script>';
@@ -319,27 +320,6 @@ function renderBlock(block, regularCare = false) {
     default:
       return '';
   }
-}
-
-// 写真の枠（2026-09-04）。**中身が入るまで、本番には何も出しません。**
-// 「[写真: 軽トラの積載例]」のような文字を本番に出すと、作りかけに見えるため。
-// 中元さんが src を入れた時点で出ます。入っていない枠はビルドのときに一覧で知らせます。
-function renderPhoto(block) {
-  if (!block.src) return '';
-  const cap = block.caption ? `<figcaption>${inline(block.caption)}</figcaption>` : '';
-  return `<figure class="photo"><img src="${esc(block.src)}" alt="${esc(block.alt || block.need || '')}" loading="lazy">${cap}</figure>`;
-}
-
-// Before / After を横に並べる。草刈りや物置は、これ1組で説明が要らなくなる
-function renderBA(block) {
-  if (!block.before || !block.after) return '';
-  const cap = block.caption ? `<figcaption>${inline(block.caption)}</figcaption>` : '';
-  return `<figure class="ba">
-  <div class="ba-pair">
-    <div><span>Before</span><img src="${esc(block.before)}" alt="${esc(block.beforeAlt || '作業前')}" loading="lazy"></div>
-    <div><span>After</span><img src="${esc(block.after)}" alt="${esc(block.afterAlt || '作業後')}" loading="lazy"></div>
-  </div>${cap}
-</figure>`;
 }
 
 // 相談から作業までの流れ。「フッ軽」の名のとおり、何をすればいいかを3つに絞って見せる
@@ -563,6 +543,7 @@ th{background:var(--canvas);font-weight:600;color:var(--ink-900)}
 .douga-play,.douga iframe{flex:0 0 auto;width:min(200px,42vw);aspect-ratio:9/16;border:0;border-radius:var(--r);overflow:hidden;background:#111}
 .douga-play{position:relative;padding:0;cursor:pointer;display:block}
 .douga-play img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:560px){.douga-play,.douga iframe{width:34vw}}
 .douga-maru{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(0,0,0,.62)}
 .douga-maru::after{content:'';position:absolute;left:22px;top:17px;border-style:solid;border-width:11px 0 11px 18px;border-color:transparent transparent transparent #fff}
 .douga-play:hover .douga-maru,.douga-play:focus-visible .douga-maru{background:#c4302b}
@@ -788,7 +769,21 @@ function renderJisha(v, slug) {
   </figure>`;
 }
 
+// 実例は、説明を読んだところで見せる。見出しが変わったときは相談案内の手前。
+function withArticlePhoto(slug, blocks) {
+  const photo = articlePhoto(slug, blocks);
+  if (!photo) return blocks;
+  const headingIndex = blocks.findIndex((b) => b.type === 'h2' && midashiText(b) === photo.heading);
+  const insertAt = blocks.findIndex((b, i) => i > headingIndex && (
+    b.type === 'cta' || (headingIndex >= 0 && b.type === 'h2')
+  ));
+  const end = insertAt < 0 ? blocks.length : insertAt;
+  return [...blocks.slice(0, end), photo.block, ...blocks.slice(end)];
+}
+
 function dougaFor(doc, { jidou = true } = {}) {
+  const selected = articleVideo(doc.slug);
+  if (selected !== undefined) return selected;
   const meishi = DOUGA.find((v) => (v.kiji || []).includes(doc.slug));
   if (meishi) return meishi;
   if (!jidou) return null;
@@ -818,7 +813,7 @@ function renderDouga(v, slug) {
       <b>動画でも見られます</b>
       <p class="douga-name">${esc(name)}</p>
       ${v.setsumei ? `<p>${esc(v.setsumei)}</p>` : ''}
-      <p class="douga-yt"><a href="https://www.youtube.com/shorts/${id}" target="_blank" rel="noopener">YouTubeで見る</a>（約1分のショート動画）</p>
+      <p class="douga-yt"><a href="https://www.youtube.com/shorts/${id}" target="_blank" rel="noopener">YouTubeで見る</a></p>
     </div>
   </aside>`;
 }
@@ -971,17 +966,18 @@ function renderArticlePage(article, all = [], pillar = null) {
   // 以前は lead の直後で、導入（結論・料金の目安・分かること）より先に目次が出ていた。
   // h2 が無い記事は、これまでどおり lead の直後
   const regularCare = /見回り|見守り|巡回清掃|共用部|月額/.test([article.title, article.metaDescription, ...(article.keywords || [])].join(' '));
-  const blocksWithIds = withDekinaiSoudan(withIds(article.blocks));
+  const blocksWithIds = withArticlePhoto(article.slug, withDekinaiSoudan(withIds(article.blocks)));
   const toc = renderToc(blocksWithIds);
   const firstH2 = blocksWithIds.findIndex((b) => b.type === 'h2');
   const firstP = firstH2 >= 0 ? firstH2 : blocksWithIds.findIndex((b) => b.type !== 'lead');
-  const douga = dougaFor(article);
-  const ctaAt = blocksWithIds.findIndex((b) => b.type === 'cta');
   const jisha = jishaFor(article);
+  const douga = jisha ? null : dougaFor(article);
+  const ctaAt = blocksWithIds.findIndex((b) => b.type === 'cta');
   const jishaI = jisha ? jishaAt(blocksWithIds, jisha) : -1;
   const bodyBlocks = blocksWithIds
     .map((b, i) => (i === firstP && toc ? toc + '\n' : '') + (douga && i === ctaAt ? renderDouga(douga, article.slug) + '\n' : '') + (jisha && jishaI < 0 && i === ctaAt ? renderJisha(jisha, article.slug) + '\n' : '') + renderBlock(b, regularCare) + (jisha && i === jishaI ? '\n' + renderJisha(jisha, article.slug) : ''))
-    .join('\n') + (douga && ctaAt < 0 ? renderDouga(douga, article.slug) : '');
+    .join('\n') + (douga && ctaAt < 0 ? renderDouga(douga, article.slug) : '')
+    + (jisha && jishaI < 0 && ctaAt < 0 ? renderJisha(jisha, article.slug) : '');
   const dateStr = article.publishDate;
   // 写真は別レイヤーに置いて薄くする。グラデーションの膜はかけない。
   // 2026-10-29：分類に合う姿のキャラを右下に立たせる
@@ -1064,7 +1060,7 @@ function renderPillarBody(pillar, all) {
 
 function renderPillarPage(pillar, articles) {
   // 2026-09-15：柱ページだけ相談枠を置く処理を通っていなかった（「引き取りができません」があるのに0か所）
-  const pb = withDekinaiSoudan(withIds(pillar.blocks));
+  const pb = withArticlePhoto(pillar.slug, withDekinaiSoudan(withIds(pillar.blocks)));
   const ptoc = renderToc(pb);
   const pFirst = pb.findIndex((b) => b.type !== 'lead');
   const douga = dougaFor(pillar, { jidou: false });
