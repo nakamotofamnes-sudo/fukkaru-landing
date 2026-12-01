@@ -31,11 +31,13 @@ const partners: Partner[] = [
     name: '地域の寄り添い処 つむぎ',
     description: '介護福祉士が運営する生活支援・お出かけサポートサービス。家事や買い物の支援、お墓参り・病院の付き添い、見守りなど、地域のお年寄りのちょっとした困りごとに寄り添います。',
     url: 'https://www.canva.com/design/DAHIMooiTTY/pfUyEnObIBJbnYtJ2fp49w/edit',
+    imageUrl: '/kyouryoku/tsumugi.jpg',
   },
   {
     name: '株式会社望月塗装工業所',
     description: '富士市で自動車の鈑金塗装・修理・車検・カーリースを行う専門業者。最新の設備とプロスタッフが大切なお車をサポートいたします。',
     url: 'https://www.auto-mochiduki.com/',
+    imageUrl: '/kyouryoku/mochiduki.jpg',
   },
   {
     name: 'アリサラのうんてい屋さん',
@@ -43,10 +45,18 @@ const partners: Partner[] = [
     url: 'https://untei.jp/',
     imageUrl: 'https://res.cloudinary.com/dyclm0vti/image/upload/f_auto,q_auto:good,w_800,c_limit/v1785409389/%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%B3%E3%82%B7%E3%83%A7%E3%83%83%E3%83%88_2026-07-30_20.00.56_mkti92.png',
   },
+  {
+    name: '株式会社マルヨ',
+    // 12/1 中元さん「協力会社に追加・フッ軽見たよと一言」。先方のページは不用品回収も載せているが、
+    // フッ軽の許認可の書き方とずれるので、ここでは塗装・草刈り・高圧洗浄だけを書く
+    description: '富士市の塗装会社。外壁・屋根・物置や門扉の塗装のほか、草刈りや高圧洗浄の清掃も行っています。静岡県全域に対応しています。',
+    url: 'https://maruyo-shizuoka.com/',
+    imageUrl: '/kyouryoku/maruyo.jpg',
+  },
 ];
 
 // 以前は横に流れ続けるスライダーでしたが、
-// 6社なら並べて置いたほうが読めますし、動き続けるものは目が休まりません。
+// 7社でも並べて置いたほうが読めますし、動き続けるものは目が休まりません。
 const Partners: React.FC = () => {
   return (
     <section id="partners" className="section border-t border-hairline bg-canvas">
@@ -56,6 +66,10 @@ const Partners: React.FC = () => {
           <h2 className="h-section">協力会社</h2>
           <p className="lede">
             フッ軽だけでは手が届かない工事や専門作業は、信頼できる会社におつなぎしています。
+          </p>
+          {/* 12/1 中元さん：各社へ直接お問い合わせいただき、「フッ軽を見た」と一言添えていただく。全社に効くよう見出しの下に置く */}
+          <p className="mt-4 rounded-[8px] border border-hairline bg-surface px-4 py-3 text-[14px] leading-[1.8] text-ink-700">
+            各社へのお問い合わせは、それぞれの会社へ直接どうぞ。その際に「<strong className="font-semibold text-ink-900">フッ軽のホームページを見た</strong>」と一言お伝えください。
           </p>
         </div>
 
