@@ -125,11 +125,11 @@
     },
     {
       "type": "ba",
-      "before": "/jisseki/bousou-mae.jpg",
-      "after": "/jisseki/bousou-ato.jpg",
-      "beforeAlt": "作業前。家とコンクリートの塀のあいだの通路に、草が人の背丈ほど伸びている",
-      "afterAlt": "作業後。同じ通路に防草シートを敷き、ピンで留めたところ",
-      "caption": "家と塀のあいだの通路。**草を刈って地面をならし、防草シートを敷きました。**人工芝や砂利を上に置かない、シートだけの仕上げもできます。"
+      "before": "/jisseki/kusa-mae.jpg",
+      "after": "/jisseki/kusa-ato.jpg",
+      "beforeAlt": "作業前。カーポートの下に、草が背丈ほど伸びている",
+      "afterAlt": "作業後。同じカーポートの下の草を刈り取り、土が見えている",
+      "caption": "カーポートの下と家のまわり。**背丈ほどに伸びた草を、柱のまわりや壁ぎわまで刈り取りました。**"
     },
     {
       "type": "photo",

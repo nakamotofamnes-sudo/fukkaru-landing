@@ -17,19 +17,12 @@ type Rei = {
 
 const REI: Rei[] = [
   {
-    shigoto: '草刈り・防草シート',
-    title: '家と塀のあいだの通路',
-    caption: '人の背丈ほどに伸びた草を刈り、地面をならしてから防草シートを敷きました。ピンで留めて、端は壁ぎわまで。',
-    mae: { src: '/jisseki/bousou-mae.jpg', alt: '作業前。家とコンクリートの塀のあいだの通路に、草が人の背丈ほど伸びている', label: '作業前' },
-    ato: { src: '/jisseki/bousou-ato.jpg', alt: '作業後。同じ通路に防草シートを敷き、ピンで留めたところ', label: '作業後' },
-    link: '/blog/kusakari/',
-  },
-  {
     shigoto: '草刈り',
-    title: 'お庭と通路の草',
-    caption: '花壇から通路まで伸びていた草を刈り取り、すっきりさせました。刈った草は袋にまとめます。',
-    mae: { src: '/jisseki/niwa-mae.jpg', alt: '作業前。家の前の花壇と通路に草が伸びている', label: '作業前' },
-    ato: { src: '/jisseki/niwa-ato.jpg', alt: '作業後。草を刈り取って土が見え、通路のれんがも見えている', label: '作業後' },
+    title: 'カーポートの下と家のまわり',
+    caption: '背丈ほどに伸びた草を、カーポートの柱のまわりや家の壁ぎわまで刈り取りました。',
+    // 12/1 中元さん：前の1枚目（家と塀のあいだの通路・防草シート）は載せる許可をいただけていなかったので差し替え。「お庭と通路の草」も外した
+    mae: { src: '/jisseki/kusa-mae.jpg', alt: '作業前。カーポートの下に、草が背丈ほど伸びている', label: '作業前' },
+    ato: { src: '/jisseki/kusa-ato.jpg', alt: '作業後。同じカーポートの下の草を刈り取り、土が見えている', label: '作業後' },
     link: '/blog/kusakari/',
   },
   {
