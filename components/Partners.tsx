@@ -6,8 +6,6 @@ interface Partner {
   description: string;
   url: string;
   imageUrl?: string;
-  // お問い合わせのときに「フッ軽を見た」と一言添えていただく案内を出す（12/1 中元さん）
-  hitokoto?: boolean;
 }
 
 const partners: Partner[] = [
@@ -33,11 +31,13 @@ const partners: Partner[] = [
     name: '地域の寄り添い処 つむぎ',
     description: '介護福祉士が運営する生活支援・お出かけサポートサービス。家事や買い物の支援、お墓参り・病院の付き添い、見守りなど、地域のお年寄りのちょっとした困りごとに寄り添います。',
     url: 'https://www.canva.com/design/DAHIMooiTTY/pfUyEnObIBJbnYtJ2fp49w/edit',
+    imageUrl: '/kyouryoku/tsumugi.jpg',
   },
   {
     name: '株式会社望月塗装工業所',
     description: '富士市で自動車の鈑金塗装・修理・車検・カーリースを行う専門業者。最新の設備とプロスタッフが大切なお車をサポートいたします。',
     url: 'https://www.auto-mochiduki.com/',
+    imageUrl: '/kyouryoku/mochiduki.jpg',
   },
   {
     name: 'アリサラのうんてい屋さん',
@@ -51,7 +51,7 @@ const partners: Partner[] = [
     // フッ軽の許認可の書き方とずれるので、ここでは塗装・草刈り・高圧洗浄だけを書く
     description: '富士市の塗装会社。外壁・屋根・物置や門扉の塗装のほか、草刈りや高圧洗浄の清掃も行っています。静岡県全域に対応しています。',
     url: 'https://maruyo-shizuoka.com/',
-    hitokoto: true,
+    imageUrl: '/kyouryoku/maruyo.jpg',
   },
 ];
 
@@ -66,6 +66,10 @@ const Partners: React.FC = () => {
           <h2 className="h-section">協力会社</h2>
           <p className="lede">
             フッ軽だけでは手が届かない工事や専門作業は、信頼できる会社におつなぎしています。
+          </p>
+          {/* 12/1 中元さん：各社へ直接お問い合わせいただき、「フッ軽を見た」と一言添えていただく。全社に効くよう見出しの下に置く */}
+          <p className="mt-4 rounded-[8px] border border-hairline bg-surface px-4 py-3 text-[14px] leading-[1.8] text-ink-700">
+            各社へのお問い合わせは、それぞれの会社へ直接どうぞ。その際に「<strong className="font-semibold text-ink-900">フッ軽のホームページを見た</strong>」と一言お伝えください。
           </p>
         </div>
 
@@ -99,11 +103,6 @@ const Partners: React.FC = () => {
                   <ArrowUpRight size={16} className="mt-0.5 shrink-0 text-ink-500 transition-colors group-hover:text-ink-900" />
                 </h3>
                 <p className="mt-2 text-[13px] leading-[1.8] text-ink-500">{partner.description}</p>
-                {partner.hitokoto && (
-                  <p className="mt-3 rounded-[8px] border border-hairline bg-canvas px-3 py-2 text-[13px] leading-[1.8] text-ink-700">
-                    お問い合わせは、こちらの会社へ直接どうぞ。その際に「フッ軽のホームページを見た」と一言お伝えください。
-                  </p>
-                )}
               </div>
             </a>
           ))}
