@@ -1,0 +1,627 @@
+{
+  "photos": [
+    {
+      "type": "ba",
+      "before": "/jisseki/kusa-mae.jpg",
+      "after": "/jisseki/kusa-ato.jpg",
+      "beforeAlt": "カーポートの柱と家の壁の周りに草が伸びた作業前の様子",
+      "afterAlt": "カーポートの下と壁際の草を刈り取った後の様子",
+      "beforeLabel": "作業前",
+      "afterLabel": "作業後",
+      "caption": "フッ軽の作業例。カーポートの柱のまわりと家の壁ぎわまで、伸びた草を刈り取りました。",
+      "articles": [
+        [
+          "fuji-city-kusakari-silver-benriya-hikaku",
+          "富士市で草刈り：便利屋「フッ軽合同会社」に頼むメリット・デメリット"
+        ],
+        [
+          "fuji-kusakari-benriya-nanndemoya-chigai",
+          "草刈り作業のご相談から完了までの流れ"
+        ],
+        [
+          "fuji-kusakari-ryokin-naiyoku",
+          "金額が上がるのは、この4つのとき"
+        ],
+        [
+          "fuji-kusakari-uryo-uchiwake",
+          "草刈り依頼から作業完了までの流れ"
+        ],
+        [
+          "fujinomiya-kusakari-ryokin-benriya",
+          "追加料金が発生するケースとその理由"
+        ],
+        [
+          "numazu-kusakari-erabikata-benriya",
+          "沼津市の草刈りならフッ軽合同会社が選ばれる理由"
+        ],
+        [
+          "shizuoka-kusakari-junbi-benriya",
+          "【静岡市】草刈り依頼前に当日までに決めておくべき3つのこと"
+        ],
+        [
+          "niwashi-uekiya-homepage-jibun",
+          "写真で「Before & After」を見せる効果"
+        ]
+      ]
+    },
+    {
+      "type": "ba",
+      "before": "/blog/svc-kusakari-hadano-before.jpg",
+      "after": "/blog/svc-kusakari-hadano-after.jpg",
+      "beforeAlt": "家の脇の砂利から草が伸びている状態",
+      "afterAlt": "草を根元から手で抜き砂利が見える状態",
+      "beforeLabel": "作業前",
+      "afterLabel": "作業後",
+      "caption": "秦野市の作業例。家の脇の砂利や防草シートのすき間に生えた草を、根元から手で抜きました。",
+      "articles": [
+        [
+          "fuji-kusaf-tesagyo-kin-henka",
+          "草むしり・草刈りの作業内容と料金比較"
+        ],
+        [
+          "fujinomiya-kusahamu-mae-ketsurui-benriya",
+          "草むしり料金が変動する主な理由"
+        ],
+        [
+          "fujinomiya-winter-kusayoshi-spring-reduction-benriya",
+          "なぜ冬の草むしりが春の雑草を減らすのに効果的なのか"
+        ]
+      ]
+    },
+    {
+      "type": "photo",
+      "src": "/blog/svc-kusakari-sagyou.jpg",
+      "alt": "刈払機で草を刈るフッ軽の作業風景",
+      "caption": "フッ軽の作業例。刈払機を使って、丈の伸びた草を刈っています。",
+      "articles": [
+        [
+          "fuji-kusakari-erabikata-nanndemoya",
+          "自分で草刈りをするか、便利屋に頼むかの判断基準"
+        ],
+        [
+          "sunenoshi-kusakari-niwa-teire-benriya",
+          "裾野市で草刈り・庭の手入れを業者に頼む、料金の目安と判断ポイント"
+        ]
+      ]
+    },
+    {
+      "type": "ba",
+      "before": "/blog/svc-kusakari-bouso-seichi.jpg",
+      "after": "/blog/svc-kusakari-bouso-shiba.jpg",
+      "beforeAlt": "建物と石垣の間の土をならしたところ",
+      "afterAlt": "建物と石垣の間に防草シートを敷き、上から人工芝を張ったところ",
+      "beforeLabel": "作業前",
+      "afterLabel": "作業後",
+      "caption": "フッ軽の作業例。通路の土をならし、防草シートを敷いてから人工芝を張りました。",
+      "articles": [
+        [
+          "fuji-bouzosheet-ryokin-benriya",
+          "自分で敷くか、業者に頼むか。判断の分かれ目は「広さ」と「複雑さ」"
+        ],
+        [
+          "fuji-bouzosheet-shitsusetsu-benriya",
+          "防草シートDIY、こんな失敗していませんか？"
+        ],
+        [
+          "fuji-bouzosheet-winter-measures",
+          "ご相談から施工までの流れ"
+        ],
+        [
+          "fujinomiya-bouzosheet-ryokin-uchiwake",
+          "料金が変わる具体的な理由"
+        ],
+        [
+          "kusayashiri-bouzosheet-jarishiki-fuji",
+          "【富士市】草むしり・防草シート・砂利敷き、それぞれの特徴と費用"
+        ]
+      ]
+    },
+    {
+      "type": "photo",
+      "src": "/blog/honbun-niwa-sentei.jpg",
+      "alt": "剪定後の庭木の枝先と樹冠",
+      "caption": "フッ軽の剪定例。枝を切り詰めた後の庭木です。枝先の仕上がりをご覧いただけます。",
+      "articles": [
+        [
+          "fuji-ki-sentei-benriya-shippai",
+          "庭木が大きくなりすぎた…自分でやる際のよくある失敗"
+        ],
+        [
+          "fuji-shi-ki-no-sentei-benriya-ryokin",
+          "富士市での木の剪定・伐採：料金目安と作業内容"
+        ],
+        [
+          "fuji-shi-niwaki-edan-rin-hamidashi-sentei-benriya",
+          "庭木の剪定を業者に頼む前に準備しておくこと"
+        ],
+        [
+          "fuji-city-winter-tree-pruning-felling-flow",
+          "依頼から作業完了までの流れ"
+        ]
+      ]
+    },
+    {
+      "type": "ba",
+      "before": "/jisseki/monooki-mae.jpg",
+      "after": "/jisseki/monooki-ato.jpg",
+      "beforeAlt": "砂利敷きの設置場所に置いた物置の土台の枠",
+      "afterAlt": "同じ場所に組み上がったスチール物置",
+      "beforeLabel": "組み立て前",
+      "afterLabel": "組み立て後",
+      "caption": "フッ軽の作業例。砂利敷きの場所に土台を組み、スチール物置を設置しました。",
+      "articles": [
+        [
+          "fuji-monooki-kumitate-erabikata",
+          "フッ軽合同会社に物置組立を依頼するメリット"
+        ],
+        [
+          "fuji-monooki-kumitate-junbi-benriya",
+          "物置組立の当日までに決めておくべきこと"
+        ],
+        [
+          "fujinomiya-monooki-kumitate-benriya",
+          "物置組立・設置を依頼する前に準備・確認すること"
+        ],
+        [
+          "fujinomiya-monooki-kumitate-hikaku-benriya",
+          "プロに物置組立を依頼するメリットとは？"
+        ],
+        [
+          "kannami-monooki-kumitate-benriya",
+          "函南町での物置設置、新築外構に合わせるポイント"
+        ],
+        [
+          "mishima-monooki-kumitate-settsu-benriya",
+          "狭い庭や駐車場の横でも物置を設置できる？3つのポイント"
+        ],
+        [
+          "numazu-monooki-kumitate-junbi",
+          "置き場所は、この4つを見て決める"
+        ]
+      ]
+    },
+    {
+      "type": "ba",
+      "before": "/jisseki/monooki-tekkyo-mae.jpg",
+      "after": "/jisseki/monooki-tekkyo-ato.jpg",
+      "beforeAlt": "家の脇とブロック塀の間にある古い物置",
+      "afterAlt": "解体が終わり物置のあった場所が空いた様子",
+      "beforeLabel": "解体前",
+      "afterLabel": "解体後",
+      "caption": "フッ軽の物置解体の作業例。家とブロック塀の間にあった物置を解体し、場所を空けました。",
+      "articles": [
+        [
+          "fuji-city-moving-shed-disposal-relocation",
+          "引越し前に物置をどうするか？3つの選択肢とメリット・デメリット"
+        ],
+        [
+          "fuji-monooki-hikoshi-kaitai-benriya",
+          "物置の移設・解体・引取、料金が変わる理由"
+        ],
+        [
+          "fuji-monooki-kaitai-benriya-shippai",
+          "物置解体・撤去を依頼する前に確認したいこと"
+        ],
+        [
+          "fuji-monooki-kaitai-ippan-shippai-naoshi",
+          "【富士市】物置解体を依頼する前に確認しておきたいこと"
+        ],
+        [
+          "shimizucho-monooki-idou-kaitai-benriya",
+          "清水町で物置の移動・解体にかかる費用と、料金が変わる理由"
+        ]
+      ]
+    },
+    {
+      "type": "ba",
+      "before": "/blog/svc-kagu-before.jpg",
+      "after": "/blog/svc-kagu-kansei.jpg",
+      "beforeAlt": "開けた箱に入ったロフトベッドの板と部材",
+      "afterAlt": "デスク部分のあるロフトベッドを組み上げた状態",
+      "beforeLabel": "組み立て前",
+      "afterLabel": "組み立て後",
+      "caption": "フッ軽のロフトベッド組み立て例。箱に入った部材と、デスク付きのベッドを組み上げた後の写真です。",
+      "articles": [
+        [
+          "fuji-loftbed-kumitate-erabikata-benriya",
+          "フッ軽合同会社にロフトベッド組立を依頼する流れ"
+        ],
+        [
+          "fuji-loftbed-kumitate-yorozu",
+          "連絡から組み立て終わりまでの流れ"
+        ],
+        [
+          "fuji-shi-loftbed-kumitate-benriya",
+          "依頼から作業完了までの流れ"
+        ],
+        [
+          "numazu-loftbed-kumitate-benriya-jibun-pro-hikaku",
+          "プロに依頼するメリットとフッ軽合同会社が選ばれる理由"
+        ],
+        [
+          "numazu-loftbed-kumitate-ryokin-uchiwake",
+          "フッ軽合同会社が選ばれる理由：手際の良さと明朗会計"
+        ]
+      ]
+    },
+    {
+      "type": "photo",
+      "src": "/jisseki/kagu-desk.jpg",
+      "alt": "組み立てが終わったL字のデスクと袖机",
+      "caption": "フッ軽の家具組み立て例。L字のデスクと、引き出し付きの袖机を組み立てました。",
+      "articles": [
+        [
+          "fuji-kagu-kumitate-nagare-omotenashi",
+          "連絡から作業完了まで：フッ軽合同会社へ家具組立を依頼する流れ"
+        ],
+        [
+          "fuji-shi-kagu-kumitate-nagare",
+          "【富士市】家具組立：連絡から作業完了までの流れ"
+        ],
+        [
+          "fuji-shinseikatsu-kodana-kumitate",
+          "新生活準備の進め方｜フッ軽合同会社がサポートできること"
+        ],
+        [
+          "fuji-shinseikatsu-kumitate-benriya",
+          "新生活準備「学習机・ベッド・収納」組立、フッ軽合同会社が選ばれる理由"
+        ],
+        [
+          "fujishi-kagu-kumitate-ryokin-uchiwake",
+          "料金に入っている作業"
+        ],
+        [
+          "mishima-kagu-kumitate-nagare",
+          "三島市で家具組立を依頼する際の「当日の流れ」を時間順に解説"
+        ]
+      ]
+    },
+    {
+      "type": "photo",
+      "src": "/blog/kagu-kaitai-tape.jpg",
+      "alt": "外した木製の家具部材をテープでまとめているところ",
+      "caption": "フッ軽の家具解体の作業例。外した部材は、運びやすいようにまとめます。",
+      "articles": [
+        [
+          "fuji-kagu-kaitai-benriya",
+          "フッ軽合同会社に家具解体を依頼するメリット"
+        ],
+        [
+          "fuji-shi-kagu-kaitai-junbi-benriya",
+          "作業当日の流れと、費用が変わる条件"
+        ],
+        [
+          "fuji-moving-furniture-assembly-disassembly-transport-guide",
+          "ご依頼の流れ：写真での事前見積もりから作業完了まで"
+        ],
+        [
+          "hikkoshi-ikea-kagu-kotowarareru-riyuu",
+          "フッ軽ならできること"
+        ]
+      ]
+    },
+    {
+      "type": "ba",
+      "before": "/blog/svc-kagu-tansu-before.jpg",
+      "after": "/blog/svc-kagu-tansu-after.jpg",
+      "beforeAlt": "扉を外して移動の準備をしている大型の洋服ダンス",
+      "afterAlt": "移動を終えて扉を戻した大型の洋服ダンス",
+      "beforeLabel": "移動の準備",
+      "afterLabel": "移動後",
+      "caption": "フッ軽の家具移動の作業例。大型の洋服ダンスは扉を外して移動し、移動先で扉を戻しました。",
+      "articles": [
+        [
+          "fuji-shi-kagu-idou-moyogae-benriya-jibun-pro-hikaku",
+          "プロに頼むメリット｜フッ軽合同会社が選ばれる理由"
+        ],
+        [
+          "fuji-shi-kagu-idou-moyogae-benriya",
+          "富士市で家具移動・模様替えを依頼する前に"
+        ],
+        [
+          "fujinomiya-kagu-idou-flow-benriya",
+          "ステップ3：作業当日"
+        ],
+        [
+          "fujinomiya-kagu-idou-moyogae-benriya",
+          "フッ軽合同会社の家具移動・模様替えサービスの内容"
+        ]
+      ]
+    },
+    {
+      "type": "ba",
+      "before": "/jisseki/unpan-mae.jpg",
+      "after": "/jisseki/unpan-ato.jpg",
+      "beforeAlt": "掛川市の部屋にあったテレビとテレビ台",
+      "afterAlt": "茨城県の部屋に運び入れたテレビとテレビ台",
+      "beforeLabel": "運搬前",
+      "afterLabel": "お届け先",
+      "caption": "フッ軽の運搬例。テレビとテレビ台を、掛川市から茨城県まで運び、お届け先のお部屋に置きました。",
+      "articles": [
+        [
+          "fuji-shi-kagu-yuso-benriya-flow",
+          "【富士市】家具輸送の依頼～完了までの流れ"
+        ],
+        [
+          "fuji-shi-kagu-yuso-benriya",
+          "フッ軽合同会社が家具輸送で選ばれる理由と、当日対応の可能性"
+        ],
+        [
+          "shizuoka-shi-kagu-kaden-unpan-benriya",
+          "静岡市での家具・家電運搬、依頼から完了までの流れ"
+        ]
+      ]
+    },
+    {
+      "type": "photo",
+      "src": "/blog/fuji-unpan-kaitori-guide-nidai-sunpou.jpg",
+      "alt": "自社の軽トラックの荷台を計測し、幅・奥行き・高さを写真に示したもの",
+      "caption": "フッ軽が使用する軽トラックの荷台の実測例です。お荷物が載るかの目安になります。",
+      "articles": [
+        [
+          "numazu-tanmi-hikkoshi-unpan-benriya",
+          "沼津市での単身引越し・荷物運搬の料金目安と、料金が変わる理由"
+        ]
+      ]
+    },
+    {
+      "type": "ba",
+      "before": "/blog/svc-senjo-masu-before.jpg",
+      "after": "/blog/svc-senjo-masu-after.jpg",
+      "beforeAlt": "内側に汚れが付着した汚水枡",
+      "afterAlt": "洗浄後、内部の青い面が見える汚水枡",
+      "beforeLabel": "洗浄前",
+      "afterLabel": "洗浄後",
+      "caption": "フッ軽の汚水枡洗浄の作業例。同じ汚水枡の洗浄前後で、内側に付いていた汚れの違いをご覧いただけます。",
+      "articles": [
+        [
+          "fuji-city-nenmatsu-kousenjo-benriya",
+          "フッ軽合同会社がお届けする年末洗浄サービス"
+        ],
+        [
+          "fuji-city-nenmatsu-kousenjo-josuimasu",
+          "富士市の便利屋「フッ軽合同会社」の洗浄サービス"
+        ]
+      ]
+    },
+    {
+      "type": "ba",
+      "before": "/blog/svc-senjo-carport1-before.jpg",
+      "after": "/blog/svc-senjo-carport1-after.jpg",
+      "beforeAlt": "曇りと汚れが見えるカーポートの屋根",
+      "afterAlt": "洗浄後に屋根材の色が見えるカーポート",
+      "beforeLabel": "洗浄前",
+      "afterLabel": "洗浄後",
+      "caption": "フッ軽のカーポート洗浄の作業例。屋根の洗浄前後の写真です。",
+      "articles": [
+        [
+          "fuji-city-carport-cleaning-nenmatsu",
+          "静岡市でカーポート洗浄を依頼する料金と作業の流れ"
+        ]
+      ]
+    },
+    {
+      "type": "photo",
+      "src": "/blog/svc-senjo-kouatsu.jpg",
+      "alt": "コンクリートの駐車場を高圧洗浄しているところ",
+      "caption": "フッ軽の作業例。コンクリートの駐車場を高圧洗浄しています。",
+      "articles": [
+        [
+          "fuji-kouatsu-senjo-shippai",
+          "高圧洗浄で解決できる場所と汚れ"
+        ],
+        [
+          "fujinomiya-nenmatsu-kousenjo-benriya",
+          "年末の富士宮市で玄関・駐車場を高圧洗浄するメリット"
+        ],
+        [
+          "housecleaning-homepage-tsukurikata",
+          "「作業前後の写真」と「お客様の承諾」で信頼を築く"
+        ]
+      ]
+    },
+    {
+      "type": "ba",
+      "before": "/jisseki/kusa-mae.jpg",
+      "after": "/jisseki/kusa-ato.jpg",
+      "beforeAlt": "カーポートの柱と家の壁の周りに草が伸びた作業前の様子",
+      "afterAlt": "カーポートの下と壁際の草を刈り取った後の様子",
+      "beforeLabel": "作業前",
+      "afterLabel": "作業後",
+      "caption": "フッ軽のサイトに載せている作業写真の例です。カーポートの草刈り前と後を並べると、どこまで作業したかが伝わります。",
+      "articles": [
+        [
+          "benriya-homepage-shukyaku-sakugyo",
+          "作業ごとのページ・記事で「お客様の迷い」に先回りする"
+        ],
+        [
+          "shokunin-homepage-naniwo-noseru",
+          "施工写真で「仕上がりの確かさ」を見せる"
+        ]
+      ]
+    }
+  ],
+  "videos": [
+    {
+      "no": "No.08",
+      "youtube": "pVrQB55Bj0M",
+      "uploadDate": "2026-10-23",
+      "title": "フッ軽の1日",
+      "setsumei": "フッ軽がどんな仕事をするのかを、30秒のアニメーションで紹介します。",
+      "kiji": [
+        "fukkaru-toha-fuji-benriya"
+      ]
+    },
+    {
+      "no": "No.13",
+      "youtube": "AlEL3FdV1pY",
+      "uploadDate": "2026-10-28",
+      "title": "富士市で家具を手放す順番",
+      "setsumei": "まだ使える家具を手放すとき、先に確認したい順番を30秒でまとめました。",
+      "kiji": [
+        "fuji-city-furniture-appliances-resale-cost-reduction"
+      ]
+    },
+    {
+      "no": "No.15",
+      "youtube": "w0Yc2PgKw-g",
+      "uploadDate": "2026-10-30",
+      "title": "物置を買う前に",
+      "setsumei": "物置を選ぶ前に、置く場所や周囲をどう確認するかを紹介します。",
+      "kiji": [
+        "fuji-monooki-kumitate-madokuguchi",
+        "numazu-monooki-kumitate-junbi",
+        "mishima-monooki-kumitate-settsu-benriya"
+      ]
+    },
+    {
+      "no": "No.33",
+      "youtube": "kElUM9PXqpc",
+      "uploadDate": "2026-11-11",
+      "title": "草は、待ってくれない",
+      "setsumei": "伸びた草や枝、草むしりと防草シートについて、短いアニメーションで紹介します。",
+      "kiji": [
+        "kusayashiri-bouzosheet-jarishiki-fuji"
+      ]
+    },
+    {
+      "no": "No.40",
+      "youtube": "QS6s8RN0muE",
+      "uploadDate": "2026-11-14",
+      "title": "物置と脚立",
+      "setsumei": "物置を片付けるときにも役立つ、脚立を安全に使うための確認です。",
+      "kiji": [
+        "nenmatsu-monooki-katazuke-fujishi-benriya"
+      ]
+    },
+    {
+      "no": "No.47",
+      "youtube": "pMOT54Wf-O4",
+      "uploadDate": "2026-11-17",
+      "title": "組み立て家具 けがを防ぐ5つ",
+      "setsumei": "家具を組み立てる前に、けがを防ぐために確かめたいことを30秒で紹介します。",
+      "kiji": [
+        "kagu-kumitate",
+        "fuji-kagu-kumitate-anshin",
+        "fuji-ikea-kagu-kumitate-shippai",
+        "numazu-furniture-assembly-failure-guide",
+        "fuji-nidabed-kumitate-shippai",
+        "numazu-loftbed-kumitate-benriya-jibun-pro-hikaku",
+        "fujinomiya-kagu-kumitate-jibun-pro-hikaku"
+      ]
+    },
+    {
+      "no": "No.48",
+      "youtube": "XBIqN1tpaY0",
+      "uploadDate": "2026-11-18",
+      "title": "軽トラ 積める大きさのきまり",
+      "setsumei": "軽トラック一般の積載ルールを解説します。荷台の実寸は車種や車両ごとに確認してください。",
+      "kiji": [
+        "shizuoka-shi-kagu-kaden-unpan-benriya"
+      ]
+    },
+    {
+      "no": "No.49",
+      "youtube": "00aXZUKKXBw",
+      "uploadDate": "2026-11-19",
+      "title": "草刈り機 けがを防ぐ4つ",
+      "setsumei": "自分で草刈りをする場合に、刈払機でのけがを防ぐための確認を30秒で紹介します。",
+      "kiji": [
+        "fuji-kusakari-erabikata-nanndemoya",
+        "numazu-kusakari-erabikata-benriya",
+        "fuji-kusa-kari-erabikata",
+        "fuji-kusakari-benriya-nanndemoya-chigai"
+      ]
+    },
+    {
+      "no": "No.50",
+      "youtube": "K9DfTXFg4LM",
+      "uploadDate": "2026-11-20",
+      "title": "家電4品目 捨て方のきまり",
+      "setsumei": "テレビ・エアコン・冷蔵庫や冷凍庫・洗濯機や衣類乾燥機の手放し方を30秒で紹介します。",
+      "kiji": [
+        "fuji-city-kakudai-kakaku-denntaku-sutekata"
+      ]
+    },
+    {
+      "no": "No.51",
+      "youtube": "pDhBwASIZp8",
+      "uploadDate": "2026-11-21",
+      "title": "物置にも固定資産税？",
+      "setsumei": "物置と固定資産税について、設置のしかたで確認したい点を30秒で紹介します。",
+      "kiji": [
+        "fuji-monooki-kotei-shisanzei"
+      ]
+    },
+    {
+      "no": "No.52",
+      "youtube": "Yi4hRDD2xf8",
+      "uploadDate": "2026-11-22",
+      "title": "脚立で剪定 転落を防ぐ4つ",
+      "setsumei": "庭木の手入れで脚立を使うとき、転落を防ぐために確かめたい点を紹介します。",
+      "kiji": [
+        "fuji-ki-sentei-benriya-shippai",
+        "fuji-shi-ki-no-sentei-benriya-ryokin",
+        "fuji-shi-niwaki-edan-rin-hamidashi-sentei-benriya"
+      ]
+    },
+    {
+      "no": "No.54",
+      "youtube": "QRSylWaN_ss",
+      "uploadDate": "2026-11-24",
+      "title": "軽トラの荷物 落とさない4つ",
+      "setsumei": "軽トラックで自分で荷物を運ぶときに、荷崩れを防ぐための確認を紹介します。",
+      "kiji": [
+        "fuji-shi-kagu-yuso-benriya",
+        "numazu-tanmi-hikkoshi-unpan-benriya",
+        "fuji-unpan-kaitori-guide"
+      ]
+    },
+    {
+      "no": "No.55",
+      "youtube": "_wizrwKPF50",
+      "uploadDate": "2026-11-25",
+      "title": "庭の枝と草 出し方4つ",
+      "setsumei": "富士市で庭の枝や草を出すとき、先に確認したいことを紹介します。",
+      "kiji": [
+        "fuji-kusakari-shori-benriya-hikaku"
+      ]
+    },
+    {
+      "no": "No.56",
+      "youtube": "JsjPeZ7iHFQ",
+      "uploadDate": "2026-11-26",
+      "title": "引越し業者がIKEAの家具を嫌がる理由",
+      "setsumei": "IKEA家具を引越しで運ぶ前に、解体や組み直しで確認したい点を紹介します。",
+      "kiji": [
+        "hikkoshi-ikea-kagu-kotowarareru-riyuu",
+        "fuji-kagu-hikoshi-benriya-junbi"
+      ]
+    },
+    {
+      "no": "No.60",
+      "youtube": "rlBPUIJqWec",
+      "uploadDate": "2026-11-30",
+      "title": "チェーンソーの先で切ると危ない理由",
+      "setsumei": "チェーンソーが跳ね返る仕組みを、図解で紹介します。",
+      "kiji": [
+        "fuji-city-winter-tree-pruning-felling-guide",
+        "fuji-ki-batsudai-benriya-erabikata"
+      ]
+    },
+    {
+      "no": "No.61",
+      "youtube": "nfFd3ZYagIk",
+      "uploadDate": "2026-12-01",
+      "title": "人は、ずっと草と戦ってきた",
+      "setsumei": "人が使ってきた草取りの道具と、草への向き合い方を描いた約2分の動画です。",
+      "kiji": [
+        "kusakari",
+        "fuji-kusaf-tesagyo-kin-henka"
+      ]
+    }
+  ],
+  "skipYouTube": [
+    "numazu-monooki-anchor-kotei-taifu-benriya"
+  ]
+}

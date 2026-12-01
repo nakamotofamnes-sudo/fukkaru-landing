@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { articlePhoto, renderBA, renderPhoto } from './article-media.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -177,7 +178,14 @@ function renderArticle(a, entries, css) {
     mainEntityOfPage: url, image: `${SITE_URL}/web/share.jpg`,
   };
   const toc = a.sections.map((s) => `          <li><a href="#${esc(s.id)}">${esc(s.h2)}</a></li>`).join('\n');
-  const body = a.sections.map((s) => `      <h2 id="${esc(s.id)}">${esc(s.h2)}</h2>\n${s.blocks.map(renderBlock).join('\n')}`).join('\n\n');
+  const photo = articlePhoto(a.slug);
+  const after = photo && (a.sections.find((s) => s.h2 === photo.heading) || a.sections.at(-1));
+  const body = a.sections.map((s) => {
+    const section = `      <h2 id="${esc(s.id)}">${esc(s.h2)}</h2>\n${s.blocks.map(renderBlock).join('\n')}`;
+    if (s !== after) return section;
+    const renderExample = photo.block.type === 'ba' ? renderBA : renderPhoto;
+    return `${section}\n${renderExample(photo.block, esc, inline)}`;
+  }).join('\n\n');
   const others = entries.filter((e) => e.slug !== a.slug).slice(0, 5);
   const related = others.length ? `
     <section class="related" aria-labelledby="related-title">
