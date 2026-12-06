@@ -293,6 +293,7 @@ FACTS = """
   ・アパート・マンション共用部：月1回 月額5,500円〜／月2回 月額9,900円〜（税込）。廊下・階段・駐車場等の清掃、合意した範囲の小さな草取り、写真でご報告
   ・共用部は訪問ごとに床の状態を確認し、高圧洗浄が必要な時期を写真で相談。月額に含む洗う場所・面積・回数を開始前に決め、素材・傷み・排水・水道・飛散を確認。建物全体の洗浄ではない。適さない場所は適した清掃方法を了承後に行う。年1回に固定せず、汚れやすい物件は必要な回数を最初の見積もりに織り込む。月額内で無制限に洗う約束はしない
   ・1棟2階建て6〜10戸程度、階段1か所、駐車場10台程度が共用部の規模目安。広さ・状態を見て月額を確定。全物件で最低額を保証しない
+  ・駐車場のライン引き（白線の引き直し・区画の番号）：**金額は書かない。現地を見てのお見積りのみ**（2026-12-06 中元さん）。アスファルトにも、れんが敷きにも引ける
   ・ルールは「来る回数を選ぶ・やる場所と月額を最初に決める・範囲外は先に相談」の3つ。基本料＋季節作業費＋年間精算という案内はしない
   ・庭全体の草刈り・低木の剪定、洗浄範囲や回数の追加は事前の別見積もり。面積・本数・高さ・回数・草や枝の扱いを確認して了承後に行う
   ・初回に溜まった汚れや荒れた庭の整備が必要なら、契約前に別の金額を案内。無断の作業や追加請求はしない
@@ -1797,6 +1798,52 @@ _DAIMEI_KUGIRI_KIN = re.compile(r"(?:\s*[｜|／/]\s*|\s+)" + _DAIMEI_RABERU + _
 # ？！、のすぐ後ろの金額は、後ろに続く文があっても外す（「いくら？費用目安8,000円〜プロに頼むメリット」→「いくら？プロに頼むメリット」）
 _DAIMEI_OWARI_KIN = re.compile(r"(?<=[！!？?、])\s*" + _DAIMEI_RABERU + _DAIMEI_KIN + r"(?:から|より)?\s*")
 
+
+
+_LINE_KIJI = re.compile(r"ライン引き|白線|ラインの引き直し")
+_KIN_BUN = re.compile(r"[0-9０-９][0-9０-９,，]*円")
+
+
+def line_kingaku_nuku(art: dict) -> int:
+    """駐車場のライン引きの記事から、金額の入った文を外す。外した数を返す。
+    ライン引きは見積りのみ（2026-12-06 中元さん）。試し運転でAIが「1区画あたり8,000円〜」と作り、
+    8,000円は料金表の別の仕事の額なので金額の弁を通り抜けた。**題名・説明・狙いにライン引きがある記事だけ**。"""
+    hito = " ".join(str(art.get(k, "")) for k in ("title", "metaDescription", "keywords", "category"))
+    if not _LINE_KIJI.search(hito):
+        return 0
+    n = 0
+
+    def nuku(s):
+        nonlocal n
+        if not isinstance(s, str) or not _KIN_BUN.search(s):
+            return s
+        bun = re.split(r"(?<=[。！？])", s)
+        nokori = [b for b in bun if not _KIN_BUN.search(b)]
+        n += len(bun) - len(nokori)
+        return "".join(nokori).strip()
+
+    def meguru(o):
+        if isinstance(o, dict):
+            for k, v in list(o.items()):
+                if k in ("type", "id", "src", "href", "url"):
+                    continue
+                o[k] = nuku(v) if isinstance(v, str) else meguru(v)
+            return o
+        if isinstance(o, list):
+            out = []
+            for v in o:
+                v2 = nuku(v) if isinstance(v, str) else meguru(v)
+                if v2 == "" and isinstance(v, str):
+                    continue
+                out.append(v2)
+            return out
+        return o
+
+    for k in ("metaDescription", "title"):
+        if isinstance(art.get(k), str) and _KIN_BUN.search(art[k]) and k == "metaDescription":
+            art[k] = nuku(art[k])
+    art["blocks"] = meguru(art.get("blocks", []))
+    return n
 
 def daimei_kingaku_nuku(art: dict) -> bool:
     """題名から、きれいに外せる形の金額だけ外す。外したら True。
@@ -5365,6 +5412,9 @@ def main() -> int:
         n_kaishu = kaishu_naosu(art)
         if n_kaishu:
             log("  ・「不用品回収」をフッ軽の約束にしていた所を %d か所「不用品の片付け」に言い換えました" % n_kaishu)
+        n_line = line_kingaku_nuku(art)
+        if n_line:
+            log("  ・ライン引きの記事から、金額の入った文を %d 個外しました（見積りのみ）" % n_line)
         yoketa = slug_yokeru(art, done)
         if yoketa:
             log("  ・slug が既存記事と同じだったので、%s に変えました（自動）" % yoketa)

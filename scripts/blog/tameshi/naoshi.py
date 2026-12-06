@@ -1971,5 +1971,18 @@ kazoeru('slug をよける', [x for x in [
     '' if (_a3['slug'] == 'atarashii-namae-tameshi' and _r3 == '') else 'かぶらない名前を変えた → %s' % _a3['slug'],
 ] if x])
 
+# ライン引きの記事は金額を書かない（12/6 中元さん・試し運転で「1区画あたり8,000円〜」が出た）
+_al = {'title': '富士市で月極駐車場ライン引きを依頼', 'metaDescription': 'せつめい', 'blocks': [
+  {'type': 'p', 'text': '目安として、駐車場のライン引きは1区画あたり8,000円〜（税込）です。まずはLINEで写真を送ってください。'},
+  {'type': 'ul', 'items': ['料金は12,000円〜', 'れんが敷きにも引けます']}]}
+_nl = m.line_kingaku_nuku(_al)
+_ak = {'title': '富士市の家具組立', 'blocks': [{'type': 'p', 'text': '組み立ては8,000円〜です。'}]}
+m.line_kingaku_nuku(_ak)
+kazoeru('ライン引きの記事から金額を外す', [x for x in [
+  '' if _al['blocks'][0]['text'] == 'まずはLINEで写真を送ってください。' else '文が残った → %s' % _al['blocks'][0]['text'],
+  '' if _al['blocks'][1]['items'] == ['れんが敷きにも引けます'] else '箇条書き → %s' % _al['blocks'][1]['items'],
+  '' if _ak['blocks'][0]['text'] == '組み立ては8,000円〜です。' else 'ほかの記事に効いた',
+] if x])
+
 print('\nちがったもの 合計:', NG)
 sys.exit(1 if NG else 0)
