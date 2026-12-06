@@ -871,7 +871,7 @@ _k2 = [_kiji('fuji-ni-sukunai', '【富士市】A', '2026-08-05'), _kiji('fuji-n
        _kiji('fuji-untei', '【富士市】うんていの組み立て', '2026-06-01'),
        _kiji('fuji-shashin', '【富士市】G', '2026-06-02', extra=[{'type': 'photo', 'src': 'x.jpg'}])]
 _s = m.kakinaoshi_erabu(_k2, {}, set(), _juni)
-onaji('書き直し②：言葉が取れないときは、記事の表示×順位の重みの半分（剪定は選ばない）', (_s['kubun'], _s['art']['slug']), ('②', 'fuji-ue'))
+onaji('書き直し②：言葉が取れないときは、記事の表示×順位の重みの半分（剪定は選ばない）', (_s['kubun'], _s['art']['slug']), ('②', 'fuji-ni-ooi'))  # 12/6〜 クリックのある fuji-ue は選ばない
 _s = m.kakinaoshi_erabu(_k2, {}, set(), None)
 onaji('書き直し③：検索の数字が無ければ古い順（うんてい・人が写真を入れた記事・剪定・公開したばかりは選ばない）',
       (_s['kubun'], _s['art']['slug']), ('③', 'fuji-furui-mono'))
@@ -901,7 +901,7 @@ _ks4 = m.kakinaoshi_kouho(_k4, {}, set(), _juni3)
 m.kensaku_kotoba = _kotoba_mae
 onaji('書き直し②：見込みの大きい順（社名の記事は②で選ばず③の古い順へ・見込み10未満は③へ）',
       [(x['kubun'], x['art']['slug']) for x in _ks4],
-      [('②', 'fuji-ue'), ('②', 'fuji-ni-ooi'), ('②', 'fuji-top'), ('②', 'fuji-shamei-ooi'), ('③', 'fuji-ni-sukunai'), ('③', 'fuji-kaisha')])
+      [('②', 'fuji-ue'), ('②', 'fuji-ni-ooi'), ('②', 'fuji-shamei-ooi'), ('③', 'fuji-ni-sukunai'), ('③', 'fuji-kaisha')])  # 12/6〜 クリック30の fuji-top は選ばない
 onaji('書き直し②：理由に、いちばん表示の多い言葉が入る', '物置 移動 費用' in _ks4[0]['riyuu'], True)
 
 # ━━ 2026-11-22：書き直しの道具を3つ直した ━━
