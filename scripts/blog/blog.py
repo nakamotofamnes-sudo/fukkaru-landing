@@ -4228,6 +4228,18 @@ KAKINAOSHI_TEDE = {
     "hikkoshi-ikea-kagu-kotowarareru-riyuu": "引越し業者がIKEAの家具を嫌がる理由（#471・人が書いた）",
 }
 
+# クリックのある記事は書き直さない（2026-12-06 中元さん「クリックがあるやつは貴重に扱っていきましょう」）。
+# 沼津の単身引越し（8〜12月で28クリック・いちばん多い）は 11/6 に書き直した翌週から 7.6位→13位に落ち、クリックが0になった。
+# 8/1〜12/4 で 3 クリック以上の記事（サーチコンソール）。直近28日のクリックが1以上の記事も、選ぶ前に外す（下の kakinaoshi_kouho）
+KAKINAOSHI_CLICK = {
+    "numazu-tanmi-hikkoshi-unpan-benriya", "fuji-ihinseng-katazuke-hikiteri-ryokinn", "fuji-kusakari-silver-benriya-hikaku",
+    "fuji-city-refrigerator-washing-machine-furniture-delivery-1point", "fuji-gomi-dashikata",
+    "fuji-city-kakudai-kakaku-denntaku-sutekata", "fuji-kusakari-shori-benriya-hikaku", "fuji-city-nenmatsu-kousenjo-josuimasu",
+    "fuji-ikea-kumitate-benriya", "fuji-city-fuyohin-kaishuu-madokuguchi-benriya", "fuji-ki-batsudai-benriya-erabikata",
+    "fuji-shi-kagu-yuso-benriya", "fujinomiya-kinobatsudai-nagare-benriya", "fujinomiya-kusakari-ryokin-benriya",
+    "fujinomiya-nimototsume-nidotoki-benriya-shippai", "numazu-shi-kaden-hikoshi-flow-benriya", "shizuoka-shi-kagu-kaden-unpan-benriya",
+}
+
 # ①：9/23 より前の書き方。許可が無いという断りから入って、処分・回収を「行っていない」「お受けしていない」と言い切る形。
 # 9/23 からは「まだ使えるものは引き取る／それ以外は、許可を持つ回収業者と一緒に片付ける」（RULES 2-2）
 # 10/18 の試し運転で「処分・回収は直接行えません」が残ったのに、目印が拾わなかった → 言い切りの言葉を並べ直した
@@ -4817,7 +4829,7 @@ def kakinaoshi_kouho(done: list[dict], kiroku: dict[str, str], pr_kiji: set[str]
     kouho, konpo = [], 0
     for a in done:
         s, t = str(a.get("slug", "")), str(a.get("title", ""))
-        if not s or s in KAKINAOSHI_MATSU or s in KAKINAOSHI_TEDE or s in pr_kiji or _KAKINAOSHI_SHINAI.search(t):
+        if not s or s in KAKINAOSHI_MATSU or s in KAKINAOSHI_TEDE or s in KAKINAOSHI_CLICK or s in pr_kiji or _KAKINAOSHI_SHINAI.search(t):
             continue
         if {b.get("type") for b in a.get("blocks") or [] if isinstance(b, dict)} & _KAKINAOSHI_TE:
             continue
@@ -4867,7 +4879,7 @@ def kakinaoshi_kouho(done: list[dict], kiroku: dict[str, str], pr_kiji: set[str]
         ni = []
         for a in nokori:
             n = juni["page"].get("/blog/%s/" % a.get("slug"))
-            if (n and n["hyoji"] >= KAKINAOSHI_HYOJI and not _KAISHA_MEI.search(str(a.get("title", "")))
+            if (n and n["hyoji"] >= KAKINAOSHI_HYOJI and not n.get("click") and not _KAISHA_MEI.search(str(a.get("title", "")))
                     and agaru_mikomi(n) >= KAKINAOSHI_MIKOMI):
                 ni.append((a, n))
         for i, (a, n) in enumerate(sorted(ni, key=lambda x: (-agaru_mikomi(x[1]), -x[1]["hyoji"]))):
@@ -4896,6 +4908,9 @@ def kakinaoshi_kouho(done: list[dict], kiroku: dict[str, str], pr_kiji: set[str]
     mita = {x["art"]["slug"] for x in out}
     for a in sorted(nokori, key=furui_jun):
         if a["slug"] in mita:
+            continue
+        # 直近28日にクリックのある記事は、古い順でも選ばない（12/6）
+        if juni and (juni["page"].get("/blog/%s/" % a.get("slug")) or {}).get("click"):
             continue
         out.append({"art": a, "kubun": "③",
                     "midashi": "古い順（公開 %s／更新 %s）" % (a.get("publishDate", "?"), a.get("updatedDate", "?")),
