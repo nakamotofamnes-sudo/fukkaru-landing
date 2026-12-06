@@ -1960,5 +1960,16 @@ _art_b = {'slug': 'fuji-bakkon-tameshi', 'title': '富士市の庭の切り株�
 m.seikei(_art_b)
 kazoeru('抜根の記事まるごと：ごみの形を差し込まない', [json.dumps(b, ensure_ascii=False) for b in _art_b['blocks'] if 'ごみとして出す' in json.dumps(b, ensure_ascii=False) and b.get('type') != 'note'])
 
+# slug が既存と同じときは、こちらでよける（12/6：物置組立×富士宮市で4回続けて落ちた）
+_done = [{'slug': 'fujinomiya-monooki-kumitate-benriya'}, {'slug': 'zz-tameshi-2'}]
+_a1 = {'slug': 'fujinomiya-monooki-kumitate-benriya'}; m.slug_yokeru(_a1, _done)
+_a2 = {'slug': 'zz-tameshi'}; _done2 = _done + [{'slug': 'zz-tameshi'}]; m.slug_yokeru(_a2, _done2)
+_a3 = {'slug': 'atarashii-namae-tameshi'}; _r3 = m.slug_yokeru(_a3, _done)
+kazoeru('slug をよける', [x for x in [
+    '' if _a1['slug'] == 'fujinomiya-monooki-kumitate-benriya-2' else '既存と同じ → %s' % _a1['slug'],
+    '' if _a2['slug'] == 'zz-tameshi-3' else '-2 も埋まっている → %s' % _a2['slug'],
+    '' if (_a3['slug'] == 'atarashii-namae-tameshi' and _r3 == '') else 'かぶらない名前を変えた → %s' % _a3['slug'],
+] if x])
+
 print('\nちがったもの 合計:', NG)
 sys.exit(1 if NG else 0)

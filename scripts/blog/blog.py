@@ -3696,6 +3696,26 @@ def untei_annai(art: dict) -> int:
     return 1
 
 
+
+def slug_yokeru(art: dict, done: list) -> str:
+    """新しい記事の slug が既存の記事と同じなら、末尾に -2・-3… を付けてよける。よけた後の slug を返す（よけなければ空）。
+    2026-12-05〜06、狙い「物置組立 × 富士宮市」で AI が4回とも既存と同じ slug（fujinomiya-monooki-kumitate-benriya）を返し、
+    10時・16時が4回続けて落ちた（狙いの位置が進まないので、直すまで毎回同じ所で止まる）。弾かずに、こちらで名前をよける。
+    **書き直し（kakinaoshi）には使わない**（住所を変えないため）。"""
+    slug = art.get("slug")
+    if not isinstance(slug, str) or not slug:
+        return ""
+    aru = {a.get("slug") for a in done}
+    if slug not in aru and not (ARTICLES / f"{slug}.json").exists():
+        return ""
+    moto = re.sub(r"-\d+$", "", slug)
+    for n in range(2, 100):
+        kouho = "%s-%d" % (moto, n)
+        if kouho not in aru and not (ARTICLES / f"{kouho}.json").exists():
+            art["slug"] = kouho
+            return kouho
+    return ""
+
 def seikei(art: dict) -> int:
     """記事の段落を整える。直した数を返す。**文字は変えない**"""
     blocks = art.get("blocks")
@@ -5345,6 +5365,9 @@ def main() -> int:
         n_kaishu = kaishu_naosu(art)
         if n_kaishu:
             log("  ・「不用品回収」をフッ軽の約束にしていた所を %d か所「不用品の片付け」に言い換えました" % n_kaishu)
+        yoketa = slug_yokeru(art, done)
+        if yoketa:
+            log("  ・slug が既存記事と同じだったので、%s に変えました（自動）" % yoketa)
         ng = check(art, done, attempt, ATTEMPTS)
         if not ng:
             break
