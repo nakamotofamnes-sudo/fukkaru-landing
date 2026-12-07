@@ -33,6 +33,14 @@ const REI: Rei[] = [
     ato: { src: '/jisseki/desk-ato.jpg', alt: '組み立て後。窓ぎわに置いた、棚つきの白い子ども用デスク', label: '組み立て後' },
     link: '/blog/kagu-kumitate/',
   },
+  // 12/7 中元さん「トラックのやつはズームしてものだけ積んでいるのがわかるように」。黒い軽バンは写らない所まで寄せた
+  {
+    shigoto: '運搬',
+    title: '雨の日の運搬',
+    caption: '雨の日は、荷物をシートで覆い、ベルトで固定して運びます。',
+    ato: { src: '/jisseki/unpan-ame.jpg', alt: '軽トラックの荷台。荷物を青いシートで覆い、ベルトで固定している', label: '積み込み' },
+    link: '/blog/fuji-unpan-kaitori-guide/',
+  },
   {
     shigoto: '草刈り',
     title: 'カーポートの下と家のまわり',
