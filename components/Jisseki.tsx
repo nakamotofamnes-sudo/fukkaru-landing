@@ -16,6 +16,23 @@ type Rei = {
 };
 
 const REI: Rei[] = [
+  // 12/7 中元さん「やったやつも載せれるところあれば」。物置は口コミ（id 56）をいただいた現場。箱の伝票はぼかし、足元は切った
+  {
+    shigoto: '物置の組み立て',
+    title: 'ブロックの土台から物置を組み立て',
+    caption: '砂利を掘ってブロックを据え、その上に土台の枠を組んでから、物置を組み立てました。',
+    mae: { src: '/jisseki/monooki2-mae.jpg', alt: '組み立て前。砂利を掘ってブロックを並べ、物置の土台の枠と柱を立てたところ', label: '組み立て中' },
+    ato: { src: '/jisseki/monooki2-ato.jpg', alt: '組み立て後。砂利の上に、窓と両開きの扉がついた物置が立っている', label: '組み立て後' },
+    link: '/blog/monooki/',
+  },
+  {
+    shigoto: '家具の組み立て',
+    title: '子ども用の学習デスク',
+    caption: '箱2つで届いた、高さを変えられる子ども用のデスクを組み立てました。棚と引き出しもつけています。',
+    mae: { src: '/jisseki/desk-hako.jpg', alt: '組み立て前。床に置いた、デスクの入った箱が2つ', label: '届いた箱' },
+    ato: { src: '/jisseki/desk-ato.jpg', alt: '組み立て後。窓ぎわに置いた、棚つきの白い子ども用デスク', label: '組み立て後' },
+    link: '/blog/kagu-kumitate/',
+  },
   {
     shigoto: '草刈り',
     title: 'カーポートの下と家のまわり',
