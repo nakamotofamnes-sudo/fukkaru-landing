@@ -90,7 +90,7 @@ jobs:
           FUKKARU_KAKINAOSHI_SLUG: ${{ inputs.kiji }}
           # **書き直しは、はじめの1週間は自動でマージしない**（毎日の記事読みで読んでから、人がマージする）。
           # よければ '1' にすると、新しい記事と同じく自動で公開する
-          FUKKARU_KAKINAOSHI_AUTOMERGE: '0'
+          FUKKARU_KAKINAOSHI_AUTOMERGE: '1'
           # 書き直しの選ぶ順②（検索で10位より下）に使う、サーチコンソールを読むだけの鍵。
           # 金庫に入っていなければ空になり、②を飛ばして③（古い順）へ進む
           GSC_SA_JSON: ${{ secrets.GSC_SA_JSON }}
