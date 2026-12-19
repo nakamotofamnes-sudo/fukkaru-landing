@@ -57,7 +57,8 @@ const Hero: React.FC = () => {
           <p className="mb-10 max-w-xl text-[15px] leading-[1.9] text-white/80 sm:text-base">
             重い家具の移動、溜まった庭の草むしり、外構掃除、不用品のお片付けまで。
             「遠方の子どもに頼むのも気が引ける」とご無理をされる前に、
-            地域密着のフッ軽が安全に片づけます。
+            {/* 「（なんでも｜屋）」で折り返さないよう、ひとかたまりにする（2026-12-19） */}
+            <span className="inline-block">富士市の便利屋（なんでも屋）、</span>フッ軽が安全に片づけます。
           </p>
 
           <div className="flex flex-col gap-3 sm:flex-row">
