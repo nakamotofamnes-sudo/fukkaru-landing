@@ -549,8 +549,9 @@ def pick_target(done: list[dict]) -> tuple[str, str]:
     10サービス×8地域＝80通りに1日1本ずつ配られ、どこにも積み上がらなかった
     （2026-09-02、家具組立の記事が4本あるのに検索表示がゼロだった）。
 
-    いまは `~/.fukkaru/狙い.txt` を上から順にまわる。
-    同じ行を何度も書けば、そこに記事が集まる。中元さんが自分で変えられる。
+    いまは `~/.fukkaru/狙い.txt` を上から順にまわる。中元さんが自分で変えられる。
+    **2026-12-19 から、同じ行を2回目に書くことはしない**（下の nerai_kaburi_yokeru。
+    同じ問いの記事が並ぶと、検索で順位を奪い合う）。2回目は、その狙いの記事を書き直して強くする。
     """
     # 環境変数で1回だけ上書きできる（例：FUKKARU_BLOG_TARGET="不用品の運搬:富士市"）
     global NERAI_GO
@@ -579,6 +580,172 @@ def pick_target(done: list[dict]) -> tuple[str, str]:
     service = min(SERVICES, key=lambda w: (blob.count(w), SERVICES.index(w)))
     area = min(AREAS, key=lambda w: (blob.count(w), AREAS.index(w)))
     return service, area
+
+
+# ── 同じ狙いを二度書かない（2026-12-19 中元さん「その形で直して下さい」） ──
+# 狙い.txt は、最後まで行くと頭に戻って同じ行をもう一度書いていた（上の pick_target の「同じ行を何度も書けば、そこに記事が集まる」）。
+# 12/19 に数えたら、105行のうち102行はもう記事があり、206本のうち137本が2回以上書いた狙いから出ていた
+# （「物置組立×富士市」は5本）。同じ問いの記事が並ぶと、検索で順位を奪い合う。
+# 12/19 は、10時に「アパート共用部、自分でやる？頼む？」を新しく書き、13時に同じ問いの記事を書き直していた。
+#
+# いまの形：**もう記事がある狙いの日は、新しく書かず、その狙いの記事を1本書き直して強くする。**
+# まだ記事の無い狙いの日だけ、新しく書く。1日3回（10時・16時・13時）の回数は変えない。
+# どの狙いで何を書いたかは nerai_kiji.json に残す（記事と一緒にコミットする）。
+NERAI_KIJI = REPO / "scripts" / "blog" / "nerai_kiji.json"
+NERAI_NITA = 0.8       # 記録の無い狙い（足したばかり・言い方を変えた行）は、題名の似かたで見る。12/19 の総当たりで、本当に同じ狙いは 0.86〜1.00
+NERAI_SAGASU = 3       # 1回の実行で、書き直しをAIで試す狙いの数（4回×狙いの数だけAIを呼ぶので、上限を置く）
+
+
+def nerai_kiji_yomu() -> dict[str, list[str]]:
+    """どの狙いで、どの記事を書いたか（{"サービス:地域": [slug, …]}）"""
+    try:
+        d = json.loads(NERAI_KIJI.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(d, dict):
+        return {}
+    return {str(k): [str(s) for s in v] for k, v in d.items() if isinstance(v, list)}
+
+
+def nerai_kiji_tasu(service: str, area: str, slug: str) -> None:
+    """新しい記事を書いたら、その狙いの記録に足す"""
+    d = nerai_kiji_yomu()
+    k = "%s:%s" % (service, area)
+    d.setdefault(k, [])
+    if slug not in d[k]:
+        d[k].append(slug)
+    try:
+        NERAI_KIJI.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    except OSError as e:
+        log("  ・狙いの記録を書けませんでした（%s）" % e)
+
+
+def _nerai_kata(s: str) -> str:
+    """似かたを比べるための形：かっこの補足・地名・金額・助詞と記号を落とす"""
+    s = re.sub(r"（[^）]*）|\([^)]*\)", "", s or "")
+    s = re.sub(r"[一-龥ぁ-ん]{1,4}[市町村]", "", s)
+    s = re.sub(r"\d[\d,]*\s*円\s*[〜~]?", "", s)
+    return re.sub(r"[のをにへとがはでやもか・、。！？?!\s　【】「」『』｜|/〜~]", "", s)
+
+
+def _nerai_bi(s: str) -> set[str]:
+    return {s[i:i + 2] for i in range(len(s) - 1)}
+
+
+def nerai_aru_kiji(service: str, area: str, done: list[dict],
+                   kiroku: dict[str, list[str]] | None = None) -> list[dict]:
+    """この狙いで、もう書いてある記事（いまもある記事だけ）。無ければ空"""
+    d = kiroku if kiroku is not None else nerai_kiji_yomu()
+    by = {a.get("slug"): a for a in done}
+    out = [by[s] for s in d.get("%s:%s" % (service, area), []) if s in by]
+    if out:
+        return out
+    # 記録の無い狙いは、題名で見る（短い言葉どうしは何にでも似るので、4文字に満たなければ見ない）
+    k = _nerai_kata(service)
+    if len(k) < 4:
+        return []
+    a_bi = _nerai_bi(k)
+    for a in done:
+        t = str(a.get("title", ""))
+        if area not in t:
+            continue
+        b_bi = _nerai_bi(_nerai_kata(t))
+        if b_bi and len(a_bi & b_bi) / min(len(a_bi), len(b_bi)) >= NERAI_NITA:
+            out.append(a)
+    return out
+
+
+def nerai_junban() -> list[tuple[int, tuple]]:
+    """いまの位置から1周ぶん、(位置, 狙い) を並べる"""
+    targets = read_targets()
+    if not targets:
+        return []
+    try:
+        i = int(CURSOR.read_text(encoding="utf-8").strip())
+    except (OSError, ValueError):
+        i = 0
+    n = len(targets)
+    return [((i + k) % n, targets[(i + k) % n]) for k in range(n)]
+
+
+def cursor_oku(i: int) -> None:
+    """狙いの位置を、指定の番号にする（試し運転では動かさない）"""
+    if MODE == "dry":
+        return
+    try:
+        CURSOR.parent.mkdir(parents=True, exist_ok=True)
+        CURSOR.write_text("%d\n" % i, encoding="utf-8")
+    except OSError:
+        pass
+
+
+def nerai_kaburi_yokeru(done: list[dict]) -> tuple:
+    """もう記事がある狙いは、新しく書かずに、その狙いの記事を書き直す。
+    返すもの：("kaku", サービス, 地域)＝まだ記事の無い狙いなので新しく書く／("owari", 終わりの番号)＝書き直しで終えた"""
+    global NERAI_GO
+    junban = nerai_junban()
+    if not junban:
+        return ("kaku",) + pick_target(done)
+    kiroku = nerai_kiji_yomu()
+    juni = pr_kiji = kiroku_k = None
+    tameshita = 0
+    for i, t in junban:
+        service, area = t[0], t[1]
+        aru = nerai_aru_kiji(service, area, done, kiroku)
+        if not aru:
+            cursor_oku(i)                     # この狙いを新しく書く（書けたら advance_target で次へ）
+            NERAI_GO = t[2] if len(t) > 2 else ""
+            return ("kaku", service, area)
+        if juni is None:                      # 書き直しの候補を並べる道具は、1回だけ用意する
+            if MODE != "dry" and not GH_PAT:
+                log("✗ GH_PAT がありません（書き直しのPRを作れません）")
+                return ("owari", 1)
+            try:
+                pr_kiji = kakinaoshi_pr_kiji() if GH_PAT else set()
+            except Exception as e:
+                log("✗ 書き直しのPRを数えられませんでした（%s）。同じ記事を二度選ばないよう、今回は止めます" % e)
+                return ("owari", 1)
+            juni = kensaku_juni() or {}
+            kiroku_k = kakinaoshi_kiroku()
+        kouho = kakinaoshi_kouho(aru, kiroku_k, pr_kiji, juni or None)
+        if not kouho:
+            log("  ・狙い「%s × %s」は記事が %d 本ありますが、いまは書き直せる記事がない（書き直したばかり・公開したばかり・クリックのある記事など）ので、次の狙いへ"
+                % (service, area, len(aru)))
+            continue
+        go = t[2] if len(t) > 2 else ""
+        hoka_zenbu = [a for a in aru]
+        # 13時と同じく、1つの狙いで2本まで試す（1本目が4回とも通らないと、毎回同じ記事で止まるため）
+        for sentaku in kouho[:KAKINAOSHI_KOUHO]:
+            if tameshita >= NERAI_SAGASU:
+                log("✗ 書き直しを %d 本試しましたが、出せる形になりませんでした（元の記事は本番のまま）" % tameshita)
+                return ("owari", 1)
+            tameshita += 1
+            hoka = [str(a.get("title", "")) for a in hoka_zenbu if a.get("slug") != sentaku["art"].get("slug")]
+            log("▶ 狙い「%s × %s」は記事が %d 本あるので、新しく書かずに1本を書き直します" % (service, area, len(aru)))
+            sentaku["kubun"] = "狙い・" + sentaku["kubun"]
+            sentaku["midashi"] = ("狙い「%s × %s」はもう記事が %d 本あるので、新しく書かずに書き直し／%s"
+                                  % (service, area, len(aru), sentaku["midashi"]))
+            sentaku["riyuu"] += ("\n\nこの記事は、狙い「%s × %s」で書いた記事です。"
+                                 "**同じ狙いで新しい記事は書かず、この記事を、その狙いで調べた人がいちばん頼りにできる1本にします。**"
+                                 % (service, area))
+            if go:
+                sentaku["riyuu"] += "この狙いで調べる人の言葉：「%s」。" % go
+            if hoka:
+                sentaku["riyuu"] += ("同じ狙いのほかの記事（題名）：" + "／".join(hoka[:4])
+                                     + "。これらと同じ書き出し・同じ見出しの並びにしないでください。")
+            got = kakinaoshi_kaku(sentaku, done)
+            if not got:
+                log("  ・この記事は今回あきらめます")
+                continue
+            cursor_oku((i + 1) % len(junban))     # 書き直せたので、狙いを次へ
+            art, mae, naoshita, kaisu = got
+            r = kakinaoshi_dasu(art, mae, sentaku, naoshita, kaisu, MODE == "dry", soeru=(CURSOR, LOGF))
+            return ("owari", r)
+        log("  ・この狙いは今回あきらめて、次の狙いへ進みます")
+    # 黙って終わらない（✗ にして、管制・声の報告で気づけるようにする）。狙いを足せば、また新しく書ける
+    log("✗ 狙いの一覧をひと回り見ましたが、新しく書ける狙いも、いま書き直せる記事もありませんでした。"
+        "狙い.txt に、まだ記事の無い狙いを足してください（候補は scripts/blog/nerai_kouho.py で拾えます）")
+    return ("owari", 1)
 
 
 # 記事の切り口。**同じ切り口が続くとタイトルの型もそろってしまう**ので、
@@ -5142,7 +5309,9 @@ def kakinaoshi_kieta(mae: dict, ato: dict) -> list[str]:
 def kakinaoshi_setsumei(mae: dict, sentaku: dict, c: dict, naoshita: int, kaisu: int) -> str:
     """PRの説明（中元さんが読む）"""
     li = lambda xs: "\n".join("  - %s" % x for x in xs) or "  - （なし）"
-    s = ["公開済みの記事を、AIで書き直しました（毎日13時の自動・`FUKKARU_BLOG_MODE=kakinaoshi`）。",
+    s = ["公開済みの記事を、AIで書き直しました（%s）。" % (
+             "10時・16時の狙いに、もう記事があったので、新しく書かずに書き直し" if str(sentaku.get("kubun", "")).startswith("狙い")
+             else "毎日13時の自動・`FUKKARU_BLOG_MODE=kakinaoshi`"),
          "**はじめの1週間は、自動では公開しません。読んでからマージしてください**（マージすると、数分で本番に出ます）。",
          "",
          "- いまの本番：%sblog/%s/" % (SITE, mae.get("slug")),
@@ -5280,7 +5449,8 @@ def kakinaoshi_kaku(sentaku: dict, done: list[dict]) -> tuple | None:
     return art, mae, naoshita, kaisu
 
 
-def kakinaoshi_dasu(art: dict, mae: dict, sentaku: dict, naoshita: int, kaisu: int, dry: bool) -> int:
+def kakinaoshi_dasu(art: dict, mae: dict, sentaku: dict, naoshita: int, kaisu: int, dry: bool,
+                    soeru: tuple = ()) -> int:
     """書き直した記事を書き出して、記録とPRを作る"""
     slug = mae["slug"]
     kyou = date.today().isoformat()
@@ -5315,6 +5485,14 @@ def kakinaoshi_dasu(art: dict, mae: dict, sentaku: dict, naoshita: int, kaisu: i
     try:
         git("checkout", "-b", branch)
         git("add", str(dest.relative_to(REPO)), str(kiroku_f.relative_to(REPO)))
+        # 10時・16時の狙いから書き直したときは、狙いの位置と記録も一緒に残す（残さないと、次の回も同じ狙いになる）
+        if soeru:
+            log("✓ 記事を書き直しました（狙いの記事を強くしました）：%s" % mae.get("title", ""))
+        for extra in soeru:
+            try:
+                git("add", str(Path(extra).relative_to(REPO)))
+            except (ValueError, RuntimeError, subprocess.CalledProcessError):
+                pass      # Mac のときは REPO の外にあるので、そのままでよい
         git("commit", "-m", "記事の書き直し：%s" % mae.get("title", ""))
         git("push", "-u", "origin", branch)
         url, created, num = open_pr(branch, art, title="記事の書き直し：%s" % mae.get("title", ""),
@@ -5404,7 +5582,13 @@ def main() -> int:
             return 1
 
     done = existing()
-    service, area = pick_target(done)
+    if (os.environ.get("FUKKARU_BLOG_TARGET") or "").strip():
+        service, area = pick_target(done)     # 手で狙いを指定したときは、そのまま新しく書く
+    else:
+        kime = nerai_kaburi_yokeru(done)
+        if kime[0] == "owari":
+            return kime[1]
+        service, area = kime[1], kime[2]
     log("▶ 記事を1本書きます（既存 %d本／狙い：%s × %s）" % (len(done), service, area))
 
     art = None
@@ -5483,6 +5667,8 @@ def main() -> int:
                     encoding="utf-8")
     log("  ・書きました：%s（%s）" % (dest.name, art["title"]))
     advance_target()          # 書けたので、狙いを次へ
+    if MODE != "dry":
+        nerai_kiji_tasu(service, area, art["slug"])   # この狙いはもう記事がある、と残す（次の周は書き直しに回る）
 
     if MODE == "dry":
         log("✓ dryモードなので、gitには触りません")
@@ -5517,7 +5703,7 @@ def main() -> int:
         git("add", "public/blog")
         # 狙いの位置がリポジトリの中にあるなら（GitHub Actions で走るとき）、
         # 記事と一緒に残す。そうしないと毎回1番目に戻ってしまう
-        for extra in (CURSOR, LOGF):
+        for extra in (CURSOR, LOGF, NERAI_KIJI):
             # 狙いの位置と記録。リポジトリの中にあるなら（GitHub Actions で走るとき）、
             # 記事と一緒に残す。そうしないと次回まっさらに戻り、
             # 管制画面からもブログの様子が見えなくなる
