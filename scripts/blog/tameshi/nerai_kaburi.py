@@ -73,8 +73,8 @@ def junbi(targets, cursor, kouho_nashi=(), kaku_dame=()):
     m.kensaku_juni = lambda: None
     m.kakinaoshi_kiroku = lambda: {}
     m.log = lambda s: None
-    m.kakinaoshi_kouho = lambda aru, k, p, j: [] if aru[0]["slug"] in kouho_nashi else [
-        {"art": aru[0], "kubun": "③", "midashi": "古い順", "riyuu": "古い"}]
+    m.kakinaoshi_kouho = lambda aru, k, p, j: [
+        {"art": a, "kubun": "③", "midashi": "古い順", "riyuu": "古い"} for a in aru if a["slug"] not in kouho_nashi]
     m.kakinaoshi_kaku = lambda s, d: None if s["art"]["slug"] in kaku_dame else (s["art"], s["art"], 0, 1)
 
     def dasu(art, mae, sentaku, naoshita, kaisu, dry, soeru=()):
@@ -95,22 +95,26 @@ r = m.nerai_kaburi_yokeru(DONE)
 mite("もう記事がある狙い → 書き直し・位置は次の狙い・位置と記録も一緒に残す",
      (r, m.CURSOR.read_text().strip(), y.dasu), (("owari", 0), "1", [("a1", "狙い・③", False, ("ichi.txt", "_ログ.txt"))]))
 
-y = junbi(T, 0, kouho_nashi=("a1",))
+y = junbi(T, 0, kouho_nashi=("a1", "a2"))
 mite("書き直せる記事が無い狙いは飛ばして、次の（記事の無い）狙いを新しく書く",
      (m.nerai_kaburi_yokeru(DONE), m.CURSOR.read_text().strip(), y.dasu), (("kaku", "物置のアンカー固定", "富士市"), "1", []))
 
 y = junbi([("物置組立", "富士市"), ("家具組立", "沼津市")], 0, kaku_dame=("a1",))
-mite("書き直しが通らなければ、次の狙いを書き直す",
+mite("1本目が通らなければ、同じ狙いの2本目を書き直す（13時と同じく2本まで）",
+     (m.nerai_kaburi_yokeru(DONE), m.CURSOR.read_text().strip(), [d[0] for d in y.dasu]), (("owari", 0), "1", ["a2"]))
+
+y = junbi([("物置組立", "富士市"), ("家具組立", "沼津市")], 0, kaku_dame=("a1", "a2"))
+mite("その狙いの2本とも通らなければ、次の狙いを書き直す",
      (m.nerai_kaburi_yokeru(DONE), m.CURSOR.read_text().strip(), [d[0] for d in y.dasu]), (("owari", 0), "0", ["c1"]))
 # 位置 0 → 2本目(1)を書き直せたので、次は (1+1)%2 = 0
 
-y = junbi([("物置組立", "富士市"), ("家具組立", "沼津市")] * 3, 0, kaku_dame=("a1", "c1"))
+y = junbi([("物置組立", "富士市"), ("家具組立", "沼津市")] * 3, 0, kaku_dame=("a1", "a2", "c1"))
 mite("上限の数だけ試して通らなければ、止まる（AIを呼びすぎない）",
      (m.nerai_kaburi_yokeru(DONE), y.dasu), (("owari", 1), []))
 
-y = junbi([("物置組立", "富士市")], 0, kouho_nashi=("a1",))
-mite("新しく書ける狙いも、書き直せる記事も無ければ、何もせず終わる",
-     (m.nerai_kaburi_yokeru(DONE), y.dasu), (("owari", 0), []))
+y = junbi([("物置組立", "富士市")], 0, kouho_nashi=("a1", "a2"))
+mite("新しく書ける狙いも、書き直せる記事も無ければ、何もせず ✗ で終わる（黙って終わらない）",
+     (m.nerai_kaburi_yokeru(DONE), y.dasu), (("owari", 1), []))
 
 m.MODE = "dry"
 y = junbi(T, 0)

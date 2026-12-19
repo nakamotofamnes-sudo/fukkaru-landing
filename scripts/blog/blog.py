@@ -712,35 +712,40 @@ def nerai_kaburi_yokeru(done: list[dict]) -> tuple:
             log("  ・狙い「%s × %s」は記事が %d 本ありますが、いまは書き直せる記事がない（書き直したばかり・公開したばかり・クリックのある記事など）ので、次の狙いへ"
                 % (service, area, len(aru)))
             continue
-        if tameshita >= NERAI_SAGASU:
-            log("✗ 書き直しを %d つの狙いで試しましたが、出せる形になりませんでした" % tameshita)
-            return ("owari", 1)
-        tameshita += 1
-        sentaku = kouho[0]
-        hoka = [str(a.get("title", "")) for a in aru if a.get("slug") != sentaku["art"].get("slug")]
-        log("▶ 狙い「%s × %s」は記事が %d 本あるので、新しく書かずに1本を書き直します" % (service, area, len(aru)))
-        sentaku["kubun"] = "狙い・" + sentaku["kubun"]
-        sentaku["midashi"] = ("狙い「%s × %s」はもう記事が %d 本あるので、新しく書かずに書き直し／%s"
-                              % (service, area, len(aru), sentaku["midashi"]))
-        sentaku["riyuu"] += ("\n\nこの記事は、狙い「%s × %s」で書いた記事です。"
-                             "**同じ狙いで新しい記事は書かず、この記事を、その狙いで調べた人がいちばん頼りにできる1本にします。**"
-                             % (service, area))
         go = t[2] if len(t) > 2 else ""
-        if go:
-            sentaku["riyuu"] += "この狙いで調べる人の言葉：「%s」。" % go
-        if hoka:
-            sentaku["riyuu"] += ("同じ狙いのほかの記事（題名）：" + "／".join(hoka[:4])
-                                 + "。これらと同じ書き出し・同じ見出しの並びにしないでください。")
-        got = kakinaoshi_kaku(sentaku, done)
-        if not got:
-            log("  ・この狙いは今回あきらめて、次の狙いへ進みます")
-            continue
-        cursor_oku((i + 1) % len(junban))     # 書き直せたので、狙いを次へ
-        art, mae, naoshita, kaisu = got
-        r = kakinaoshi_dasu(art, mae, sentaku, naoshita, kaisu, MODE == "dry", soeru=(CURSOR, LOGF))
-        return ("owari", r)
-    log("・狙いの一覧をひと回り見ましたが、新しく書ける狙いも、書き直せる記事もありませんでした")
-    return ("owari", 0)
+        hoka_zenbu = [a for a in aru]
+        # 13時と同じく、1つの狙いで2本まで試す（1本目が4回とも通らないと、毎回同じ記事で止まるため）
+        for sentaku in kouho[:KAKINAOSHI_KOUHO]:
+            if tameshita >= NERAI_SAGASU:
+                log("✗ 書き直しを %d 本試しましたが、出せる形になりませんでした（元の記事は本番のまま）" % tameshita)
+                return ("owari", 1)
+            tameshita += 1
+            hoka = [str(a.get("title", "")) for a in hoka_zenbu if a.get("slug") != sentaku["art"].get("slug")]
+            log("▶ 狙い「%s × %s」は記事が %d 本あるので、新しく書かずに1本を書き直します" % (service, area, len(aru)))
+            sentaku["kubun"] = "狙い・" + sentaku["kubun"]
+            sentaku["midashi"] = ("狙い「%s × %s」はもう記事が %d 本あるので、新しく書かずに書き直し／%s"
+                                  % (service, area, len(aru), sentaku["midashi"]))
+            sentaku["riyuu"] += ("\n\nこの記事は、狙い「%s × %s」で書いた記事です。"
+                                 "**同じ狙いで新しい記事は書かず、この記事を、その狙いで調べた人がいちばん頼りにできる1本にします。**"
+                                 % (service, area))
+            if go:
+                sentaku["riyuu"] += "この狙いで調べる人の言葉：「%s」。" % go
+            if hoka:
+                sentaku["riyuu"] += ("同じ狙いのほかの記事（題名）：" + "／".join(hoka[:4])
+                                     + "。これらと同じ書き出し・同じ見出しの並びにしないでください。")
+            got = kakinaoshi_kaku(sentaku, done)
+            if not got:
+                log("  ・この記事は今回あきらめます")
+                continue
+            cursor_oku((i + 1) % len(junban))     # 書き直せたので、狙いを次へ
+            art, mae, naoshita, kaisu = got
+            r = kakinaoshi_dasu(art, mae, sentaku, naoshita, kaisu, MODE == "dry", soeru=(CURSOR, LOGF))
+            return ("owari", r)
+        log("  ・この狙いは今回あきらめて、次の狙いへ進みます")
+    # 黙って終わらない（✗ にして、管制・声の報告で気づけるようにする）。狙いを足せば、また新しく書ける
+    log("✗ 狙いの一覧をひと回り見ましたが、新しく書ける狙いも、いま書き直せる記事もありませんでした。"
+        "狙い.txt に、まだ記事の無い狙いを足してください（候補は scripts/blog/nerai_kouho.py で拾えます）")
+    return ("owari", 1)
 
 
 # 記事の切り口。**同じ切り口が続くとタイトルの型もそろってしまう**ので、
