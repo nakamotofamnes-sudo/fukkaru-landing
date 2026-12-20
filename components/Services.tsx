@@ -74,7 +74,6 @@ export const groups: Group[] = [
     services: [
       { title: '高圧洗浄', price: '15,000円〜', desc: '家の外まわり、駐車場の洗浄', popular: true , link: '/blog/senjo/' },
       { title: 'カーポート洗浄', price: '12,000円〜', desc: '屋根や柱の汚れ落とし', popular: true, link: '/blog/senjo/' },
-      { title: '出張洗車', price: '8,000円〜', desc: '手洗いと車内の清掃', link: '/blog/senjo/' },
       { title: '汚水枡の洗浄', price: '6,000円〜', desc: '家庭用・小型店舗用' , link: '/blog/senjo/' },
     ],
   },
