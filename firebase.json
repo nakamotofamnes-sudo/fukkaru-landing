@@ -162,6 +162,16 @@
         "type": 301
       },
       {
+        "source": "/blog/fuji-sh-shuccho-sensya-benriya",
+        "destination": "/blog/senjo/",
+        "type": 301
+      },
+      {
+        "source": "/blog/fuji-sh-shuccho-sensya-benriya/",
+        "destination": "/blog/senjo/",
+        "type": 301
+      },
+      {
         "source": "/service/kaimono",
         "destination": "/blog/kaimono/",
         "type": 301
