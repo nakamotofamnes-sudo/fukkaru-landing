@@ -4393,6 +4393,7 @@ KAKINAOSHI_TEDE = {
     "fuji-monooki-kotei-shisanzei": "物置の固定資産税（市の基準を原文で・#279）",
     "fuji-monooki-anchor-kotei-taifu": "物置のアンカー固定（総点検で人が足した・#325）",
     "roujin-home-hikkoshi-nimotsu-benriya": "老人ホーム・施設間の引っ越し（12/23・実際の仕事と写真をもとに人が書いた）",
+    "roujin-home-taikyo-nimotsu-katazuke": "老人ホームの退去と荷物（12/23・契約書のひな形と民法・裁判所を原文で確かめて人が書いた）",
     "hikkoshi-ikea-kagu-kotowarareru-riyuu": "引越し業者がIKEAの家具を嫌がる理由（#471・人が書いた）",
 }
 
