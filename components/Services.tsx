@@ -58,7 +58,7 @@ export const groups: Group[] = [
     services: [
       { title: '家具・デスクの組み立て', price: '8,000円〜', desc: '複雑な家具や昇降デスクも承ります' , link: '/blog/kagu-kumitate/' },
       { title: '家具の移動・模様替え', price: '8,000円〜', desc: '室内の移動、階をまたぐ移動', link: '/blog/kagu-kumitate/' },
-      { title: '軽引越し', price: '15,000円〜', desc: '単身の方、少量のお引越しに', popular: true, link: '/blog/fuji-unpan-kaitori-guide/' },
+      { title: '軽引越し', price: '15,000円〜', desc: '単身の方、少量のお引越しに。老人ホームから別の施設への荷物も運びます', popular: true, link: '/blog/fuji-unpan-kaitori-guide/' },
       { title: '荷造り・荷解き', price: '1時間8,000円〜', desc: '箱詰めから、運んだ先での開梱まで', link: '/blog/fuji-unpan-kaitori-guide/' },
       // 2026-11-20 中元さん「買取は引取に変えて欲しい」。「まだ使える」は外さない（外すと、ごみの引き取りと読めて許認可の線を越える）
       { title: '不用品の運搬・まだ使えるものの引き取り', price: '5,000円〜', desc: 'まだ使えるものは引き取り、運び出しも承ります', popular: true , link: '/blog/fuji-unpan-kaitori-guide/' },
