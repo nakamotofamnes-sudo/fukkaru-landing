@@ -16,6 +16,23 @@ type Rei = {
 };
 
 const REI: Rei[] = [
+  // 12/23 中元さん「老人ホームの施設間移動と家具の組み立てを行った。HPで必要な箇所あれば更新」。
+  // 居室の全体の写真は使わない（トイレ・壁の表が写る）。家具だけに寄せた。棚の写真は、横の飾りをぼかしてある
+  {
+    shigoto: '施設の引越し',
+    title: '老人ホームから別の施設へ',
+    caption: '居室の家具をシートと毛布で包み、ベルトで留めてから、移る先の施設まで運びました。',
+    ato: { src: '/jisseki/shisetsu-hikkoshi.jpg', alt: '施設の居室で、家具をやわらかいシートと青い毛布で包み、ベルトで留めたところ', label: '運ぶ前' },
+    link: '/blog/roujin-home-hikkoshi-nimotsu-benriya/',
+  },
+  {
+    shigoto: '家具の組み立て',
+    title: '背の高いキッチン収納',
+    caption: '板と金具の状態から、扉と引き出しのついた収納棚を組み立てました。',
+    mae: { src: '/jisseki/tana-mae.jpg', alt: '組み立て前。床に並べた棚の板と、袋に入った金具、説明書', label: '組み立て前' },
+    ato: { src: '/jisseki/tana-ato.jpg', alt: '組み立て後。木目の扉がついた、背の高い収納棚', label: '組み立て後' },
+    link: '/blog/kagu-kumitate/',
+  },
   // 12/7 中元さん「やったやつも載せれるところあれば」。物置は口コミ（id 56）をいただいた現場。箱の伝票はぼかし、足元は切った
   {
     shigoto: '物置の組み立て',
