@@ -3,12 +3,28 @@ import React from 'react';
 type Item = {
   date: string;
   label: string;
-  text: string;
+  text: React.ReactNode;
   /** 目立たせるのは本当に1件だけ。全部を強調すると、どれも目に入りません。 */
   highlight?: boolean;
 };
 
+const linkClass = 'font-medium text-ink-900 underline underline-offset-4';
+
 const items: Item[] = [
+  {
+    // GMO TECH 様との相互リンク（2026-12-24 中元さん）。先方の一覧にフッ軽が載ってから公開する。
+    // 通常のリンクで置く約束なので、rel に nofollow・sponsored は付けない。取り下げるときは双方で外す
+    date: '2026.12.25',
+    label: '掲載',
+    text: (
+      <>
+        <a href="https://e-estate.jp/" target="_blank" rel="noopener" className={linkClass}>不動産一括査定の「GMO不動産査定」</a>
+        の、
+        <a href="https://e-estate.jp/media/%e9%81%ba%e5%93%81%e6%95%b4%e7%90%86/19831/" target="_blank" rel="noopener" className={linkClass}>静岡県の遺品整理業者のおすすめ一覧</a>
+        にて紹介されました。
+      </>
+    ),
+  },
   {
     date: '2026.07.30',
     label: 'キャンペーン',
