@@ -2,7 +2,7 @@
   "_": "引越し・運搬の記事の上のほうに出す「運びたい物から選ぶ」の案内（2026-12-27）。ko の id は、まとめのページ content/pillar/svc-hikkoshi-unpan.json の見出しの id と同じにする。kiji＝市ごとの記事（住所の名前）。読んでいる記事と同じ市の記事があればそこへ、無ければまとめのページのその見出しへ案内する。shigoto＝どの仕事の記事に出すか（scripts/shigoto.mjs の id）。",
   "midashi": "運びたい物から選ぶ",
   "matome": "hikkoshi-unpan",
-  "shigoto": ["unpan", "shisetsu", "nizukuri", "houjin"],
+  "shigoto": ["tanshin", "unpan", "shisetsu", "nizukuri", "houjin"],
   "ko": [
     {
       "id": "itten",

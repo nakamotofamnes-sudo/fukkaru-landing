@@ -531,6 +531,7 @@ header.site .wrap{max-width:960px;display:flex;align-items:center;justify-conten
 .hero .wrap{max-width:720px;position:relative;z-index:1}
 .hero .wrap.wide{max-width:1000px}
 .hero .cat{display:inline-block;border:1px solid rgba(255,255,255,.25);background:rgba(15,23,42,.35);color:#fff;font-size:12px;font-weight:500;letter-spacing:.04em;padding:4px 10px;border-radius:var(--r);margin-bottom:16px}
+.hero h1,main .wrap>h2,.cta-box h3{text-wrap:balance}
 .hero h1{font-size:clamp(24px,4.2vw,34px);line-height:1.45;margin:0 0 16px;font-weight:700;color:#fff}
 .hero .meta{font-size:12.5px;color:rgba(255,255,255,.9)}
 /* キャラの立つ見出し（2026-10-29）。足を見出しの下の線にそろえるため、下の余白は字の側に持たせる */
@@ -1270,7 +1271,7 @@ function renderServiceIndex(groups, pillars) {
   const bodyHtml = `${renderHero({
     cat: 'サービス',
     title: 'できることと料金｜富士市の便利屋フッ軽',
-    meta: '草むしり8,000円〜／家具の組み立て8,000円〜／物置の設置・解体15,000円〜／不用品の運搬・まだ使えるものの引き取り5,000円〜',
+    meta: '草むしり8,000円〜／家具の組み立て8,000円〜／家具・家電の運搬8,000円〜／物置の設置・解体15,000円〜／不用品の運搬・まだ使えるものの引き取り5,000円〜',
     kyara: 'mitsumori',
   })}
 <main>

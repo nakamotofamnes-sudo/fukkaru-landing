@@ -15,6 +15,7 @@
 /** 仕事の一覧。label は画面に出る分類の名前、pillar はまとめのページ（content/pillar の slug） */
 export const SHIGOTO = {
   shisetsu: { label: '引越し・家具の運搬', pillar: 'hikkoshi-unpan' },
+  tanshin: { label: '引越し・家具の運搬', pillar: 'hikkoshi-unpan' },
   unpan: { label: '引越し・家具の運搬', pillar: 'hikkoshi-unpan' },
   houjin: { label: '引越し・家具の運搬', pillar: 'hikkoshi-unpan' },
   nizukuri: { label: '荷造り・荷解き', pillar: 'hikkoshi-unpan' },
@@ -67,7 +68,9 @@ const JUNBAN = [
   ['kumitate', /IKEA|イケア|家具組立・移動/],
   ['houjin', /部品|資材を/],
   ['idou', /家具(?:の)?移動|模様替え/],
-  ['unpan', /引越|引っ越|単身|冷蔵庫|洗濯機|運搬|輸送|配送|運ぶ/],
+  // 部屋ごと引っ越す人と、1点だけ運びたい人は、送っていただく写真も料金も別（15,000円〜 と 8,000円〜）
+  ['tanshin', /単身|(?:引越し|引っ越し)の見積/],
+  ['unpan', /引越|引っ越|冷蔵庫|洗濯機|運搬|輸送|配送|運ぶ/],
   ['jari', /防草シート|砂利/],
   // 空き家の話は、草や庭の話でも「離れて住む人が、代わりに頼む」記事
   ['akiya', /空き家|空家|実家|見回り|見守り|共用部|アパート|マンション管理|別荘/],
