@@ -1,0 +1,53 @@
+{
+  "_": "引越し・運搬の記事の上のほうに出す「運びたい物から選ぶ」の案内（2026-12-27）。ko の id は、まとめのページ content/pillar/svc-hikkoshi-unpan.json の見出しの id と同じにする。kiji＝市ごとの記事（住所の名前）。読んでいる記事と同じ市の記事があればそこへ、無ければまとめのページのその見出しへ案内する。shigoto＝どの仕事の記事に出すか（scripts/shigoto.mjs の id）。",
+  "midashi": "運びたい物から選ぶ",
+  "matome": "hikkoshi-unpan",
+  "shigoto": ["unpan", "shisetsu", "nizukuri", "houjin"],
+  "ko": [
+    {
+      "id": "itten",
+      "na": "冷蔵庫・洗濯機・家具を1点だけ",
+      "ryokin": "8,000円〜",
+      "kiji": {
+        "富士市": "fuji-city-refrigerator-washing-machine-furniture-delivery-1point",
+        "沼津市": "numazu-shi-kaden-hikoshi-flow-benriya",
+        "富士宮市": "fujinomiya-refrigerator-washing-machine-furniture-transport-1point",
+        "静岡市": "shizuoka-shi-kagu-kaden-unpan-erabikata-benriya"
+      }
+    },
+    {
+      "id": "tanshin",
+      "na": "単身・荷物の少ない引越し",
+      "ryokin": "15,000円〜",
+      "kiji": {
+        "富士市": "fuji-shi-tanmi-hikkoshi-karu-benriya",
+        "沼津市": "numazu-tanmi-hikkoshi-unpan-benriya",
+        "富士宮市": "fujinomiya-tanmi-hikoshi-keiryoukatsu"
+      }
+    },
+    {
+      "id": "shisetsu",
+      "na": "老人ホーム・施設の引越し",
+      "ryokin": "15,000円〜",
+      "kiji": { "富士市": "roujin-home-hikkoshi-nimotsu-benriya" }
+    },
+    {
+      "id": "kumitate",
+      "na": "家具をばらして運び、組み直す",
+      "kiji": {
+        "富士市": "fuji-moving-furniture-assembly-disassembly-transport-guide",
+        "沼津市": "numazu-nidanbed-kaitai-hikoshi-benriya"
+      }
+    },
+    {
+      "id": "nizukuri",
+      "na": "荷造り・荷解きだけ",
+      "ryokin": "1時間8,000円〜",
+      "kiji": {
+        "富士市": "fuji-nimototsume-nidotoki-benriya",
+        "富士宮市": "fujinomiya-nimototsume-nidotoki-benriya",
+        "沼津市": "numazu-nimotsuzume-nidotoki-benriya"
+      }
+    }
+  ]
+}
