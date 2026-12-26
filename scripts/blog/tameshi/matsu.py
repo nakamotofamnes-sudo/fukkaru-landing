@@ -19,6 +19,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 for k in ("FUKKARU_BLOG_TARGET", "FUKKARU_KAKINAOSHI_SLUG", "GITHUB_ACTIONS"):
     os.environ.pop(k, None)
+os.environ["FUKKARU_STATE"] = tempfile.mkdtemp()      # 試しの記録を、本物の記録（~/fukkaru/blog/_ログ.txt。管制に出る）に混ぜない
 import blog as m
 
 HON = {k: getattr(m, k) for k in dir(m)}        # 本物の中身（すげ替えたあと、毎回ここから戻す）

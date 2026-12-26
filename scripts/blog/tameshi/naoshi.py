@@ -15,7 +15,9 @@ blog.py の直しを足す・狭めるときは、ここに1つずつ足して�
 """
 import os
 import sys
+import tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+os.environ["FUKKARU_STATE"] = tempfile.mkdtemp()      # 試しの記録を、本物の記録（~/fukkaru/blog/_ログ.txt。管制に出る）に混ぜない
 import blog as m
 import json
 
