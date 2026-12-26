@@ -346,6 +346,7 @@ function renderSteps(block) {
 // ・電話のボタンを足した（LINEを使わない方のため。前は画面の下の帯にしか無かった）
 // ・現地を見てお見積りすることが多い仕事だけ、見積もりの予約（/yoyaku/）の入口も出す
 // ・記事ごとの見出しと文（cta ブロック）は、そのまま上に出す
+// ・料金の一覧（/blog/service/）にも置く。ここまで読んだ方が、押す所が画面の下の帯しか無かった（sogo＝どの仕事か決まっていない方向け）
 const SOUDAN = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'soudan.json'), 'utf8')).shigoto;
 const DENWA = '0545-78-3704';
 
@@ -366,7 +367,7 @@ function renderOkuru(shigoto) {
     </div>`;
 }
 
-function renderCta(block, { regularCare = false, shigoto = '' } = {}) {
+function renderCta(block, { regularCare = false, shigoto = '', ichiran = true } = {}) {
   const heading = block?.heading || '見積もりは無料です。まずはお気軽にご相談ください。';
   const sub = block?.sub || '富士市・富士宮市・静岡県内、山梨県、神奈川県海老名市以西まで対応しています。';
   const yoyaku = !regularCare && SOUDAN[shigoto]?.yoyaku;
@@ -383,7 +384,7 @@ function renderCta(block, { regularCare = false, shigoto = '' } = {}) {
     <div class="cta-buttons">
       <a class="btn btn-line" href="${LINE_URL}" target="_blank" rel="noopener">${regularCare ? '公式LINEで定期のお手入れを相談する' : '公式LINEで相談する<small>登録＋成約で最大3,000円割引</small>'}</a>
       <a class="btn btn-outline" href="tel:${DENWA}">電話で相談する<small>${DENWA}・8:00〜18:00</small></a>
-      <p class="cta-hoka">${yoyaku ? '<a href="/yoyaku/">見積もりに来てほしい日を選ぶ</a>' : ''}<a href="${regularCare ? 'https://fuji.creo-sumai.jp/' : SVC_PATH}">${regularCare ? '定期のお手入れの内容・料金を見る' : '料金とサービス一覧を見る'}</a></p>
+      <p class="cta-hoka">${yoyaku ? '<a href="/yoyaku/">見積もりに来てほしい日を選ぶ</a>' : ''}${ichiran ? `<a href="${regularCare ? 'https://fuji.creo-sumai.jp/' : SVC_PATH}">${regularCare ? '定期のお手入れの内容・料金を見る' : '料金とサービス一覧を見る'}</a>` : ''}</p>
     </div>
   </div>`;
 }
@@ -750,6 +751,7 @@ footer.site a:hover{color:#fff}
 
 /* 記事一覧 */
 .svc-desc{font-size:13px;color:var(--ink-500)}
+.kuwashiku{white-space:nowrap}
 .svc-nav{margin:0 0 8px;padding:16px 18px;border:1px solid var(--line, #e5e7eb);border-radius:8px}
 .svc-nav h2{border:0;padding:0;margin:0 0 10px;font-size:14px;color:var(--ink-500);font-weight:500}
 .svc-nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 10px}
@@ -1254,7 +1256,7 @@ function renderServiceIndex(groups, pillars) {
   <h2 id="${esc(g.title)}">${esc(g.title)}</h2>
   <p>${esc(g.note)}</p>
   <div class="table-wrap cols-2"><table><thead><tr><th>やること</th><th>料金</th></tr></thead><tbody>
-    ${g.services.map((s) => `<tr><td>${esc(s.title)}${s.link ? ` <a href="${esc(s.link)}">くわしく</a>` : ''}<br><span class="svc-desc">${esc(s.desc)}</span></td><td>${esc(s.price)}</td></tr>`).join('\n    ')}
+    ${g.services.map((s) => `<tr><td>${esc(s.title)}${s.link ? ` <a class="kuwashiku" href="${esc(s.link)}">くわしく</a>` : ''}<br><span class="svc-desc">${esc(s.desc)}</span></td><td>${esc(s.price)}</td></tr>`).join('\n    ')}
   </tbody></table></div>`).join('\n');
 
   const nav = pillars.length ? `
@@ -1296,6 +1298,7 @@ function renderServiceIndex(groups, pillars) {
     <h2 id="faq">よくいただくご質問</h2>
     <div class="faq">${SERVICE_FAQ.map(([q, a]) => `<div class="faq-item"><p class="faq-q"><span class="qa">Q.</span> ${esc(q)}</p><p class="faq-a"><span class="qa">A.</span> ${esc(a)}</p></div>`).join('')}</div>
     <div class="note"><b>手放したいものについて</b><p><b>まだ使えるものは引き取ります</b>（古物商許可）。ごみとして出すぶんは、<b>許可を持つ回収業者と一緒に</b>片付けます。フッ軽が間に入って段取りしますので、業者を別に探していただく必要はありません。ご自身で出される場合は、<b>自治体での出し方をご案内します</b>。迷ったらLINEでご相談ください。</p></div>
+    ${renderCta({ heading: 'どれに当たるか分からなくても、写真1枚で大丈夫です', sub: '頼めるかどうかと、おおよその金額をお答えします。' }, { shigoto: 'sogo', ichiran: false })}
   </div>
 </main>
 <div class="article-footer wrap">

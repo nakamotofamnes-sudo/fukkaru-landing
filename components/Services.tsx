@@ -56,11 +56,11 @@ export const groups: Group[] = [
     note: '家具の組立・移動、お部屋の片付け、軽貨物での運搬',
     defaultOpen: true,
     services: [
-      { title: '家具・デスクの組み立て', price: '8,000円〜', desc: '複雑な家具や昇降デスクも承ります' , link: '/blog/kagu-kumitate/' },
+      { title: '家具・デスクの組み立て', price: '8,000円〜', desc: '複雑な家具や昇降デスクも承ります', popular: true, link: '/blog/kagu-kumitate/' },
       { title: '家具の移動・模様替え', price: '8,000円〜', desc: '室内の移動、階をまたぐ移動', link: '/blog/kagu-kumitate/' },
       { title: '軽引越し', price: '15,000円〜', desc: '単身の方、少量のお引越しに。老人ホームから別の施設への荷物も運びます', popular: true, link: '/blog/hikkoshi-unpan/' },
       // 2026-12-27：家具・家電の運搬 8,000円〜 は 10/21 に中元さんが決めた額。料金表に行が無く、記事が軽引越しの 15,000円〜 で案内していた
-      { title: '家具・家電の運搬', price: '8,000円〜', desc: '冷蔵庫・洗濯機・たんすなど、1点から。運ぶ距離と通り道で変わります', link: '/blog/hikkoshi-unpan/#itten' },
+      { title: '家具・家電の運搬', price: '8,000円〜', desc: '冷蔵庫・洗濯機・たんすなど、1点から。運ぶ距離と通り道で変わります', popular: true, link: '/blog/hikkoshi-unpan/#itten' },
       { title: '荷造り・荷解き', price: '1時間8,000円〜', desc: '箱詰めから、運んだ先での開梱まで', link: '/blog/hikkoshi-unpan/#nizukuri' },
       // 2026-11-20 中元さん「買取は引取に変えて欲しい」。「まだ使える」は外さない（外すと、ごみの引き取りと読めて許認可の線を越える）
       { title: '不用品の運搬・まだ使えるものの引き取り', price: '5,000円〜', desc: 'まだ使えるものは引き取り、運び出しも承ります', popular: true , link: '/blog/fuji-unpan-kaitori-guide/' },
@@ -74,8 +74,8 @@ export const groups: Group[] = [
     title: '清掃・洗浄',
     note: '家の外まわり、駐車場、汚水枡の洗浄',
     services: [
-      { title: '高圧洗浄', price: '15,000円〜', desc: '家の外まわり、駐車場の洗浄', popular: true , link: '/blog/senjo/' },
-      { title: 'カーポート洗浄', price: '12,000円〜', desc: '屋根や柱の汚れ落とし', popular: true, link: '/blog/senjo/' },
+      { title: '高圧洗浄', price: '15,000円〜', desc: '家の外まわり、駐車場の洗浄', link: '/blog/senjo/' },
+      { title: 'カーポート洗浄', price: '12,000円〜', desc: '屋根や柱の汚れ落とし', link: '/blog/senjo/' },
       { title: '汚水枡の洗浄', price: '6,000円〜', desc: '家庭用・小型店舗用' , link: '/blog/senjo/' },
     ],
   },
@@ -103,6 +103,10 @@ export const groups: Group[] = [
 // 前の形は、分類ごとに開け閉めする箱で、5つのうち3つが閉じていた（高圧洗浄や物置の料金は、押さないと見えなかった）。
 // パソコンでは2列の箱の高さがそろわず、左に大きな空きが出ていた。
 // いまの形：作業の種類を札（タブ）で並べ、押すとその料金が出る。最初は「人気」の札が付いた作業を集めて見せる。
+
+// 「人気」（popular）は、いただいた口コミの多い仕事に付ける（2026-12-27。家具の組み立て・移動15件、引越し・荷造り14件、
+// 草刈り・草むしり8件、物置8件。前は、いちばん多い家具の組み立てが最初の一覧に無く、口コミが0件の洗浄が2つ入っていた）。
+// 洗浄の2つは「清掃・洗浄」の札にそのまま出ている
 
 // 分類ごとの線のアイコン。データの形を変えないため、見せる側で持つ
 const ICON: Record<string, LucideIcon> = {

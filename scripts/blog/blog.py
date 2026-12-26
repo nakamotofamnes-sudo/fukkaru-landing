@@ -4162,7 +4162,42 @@ def seikei(art: dict) -> int:
     naoshita += teiki_yuka_annai(art)
     naoshita += katazuke_katachi_tasu(art)
     naoshita += toubu_teiki_nuku(art)
+    naoshita += kakko_naosu(art)
     return naoshita
+
+
+def kakko_naosu(art: dict) -> int:
+    """片方だけ残った かっこを直す（2026-12-27）。直した数を返す。
+    12/21 の記事が、題名「富士市】駐車場コンクリートの…」のまま公開されていた（一覧にも、見出しの画像にも出ていた）。
+    文も、頭の「 が落ちたもの2本・」だけの段落1本・頭に 」が残ったもの1本。どれも、前の直しが文の一部を外したあとの切れ端。
+    **題と、段落（lead・p）だけ。**かっこの数が1つちがいで、前の段落からの続きでないときだけ直す"""
+    n = 0
+    t = art.get("title")
+    if isinstance(t, str) and t.count("【") != t.count("】"):
+        m = re.match(r"([^【】]{1,8})】(.+)$", t)
+        naoshi = "【%s】%s" % (m.group(1), m.group(2)) if m and "【" not in t else re.sub(r"[【】]", "", t)
+        if naoshi.strip():
+            art["title"], n = naoshi, n + 1
+    out, hiraki = [], False                 # hiraki … 前の段落の「 が閉じていない（かっこが次の段落へ続いている）
+    for b in art.get("blocks") if isinstance(art.get("blocks"), list) else []:
+        if not (isinstance(b, dict) and b.get("type") in ("p", "lead") and isinstance(b.get("text"), str)):
+            out.append(b)
+            hiraki = False
+            continue
+        x = b["text"].strip()
+        if x and not re.sub(r"[「」『』。、！？!?\s]", "", x) and not hiraki:
+            n += 1                          # かっこや句読点だけの段落
+            continue
+        a, z = x.count("「"), x.count("」")
+        i, j = x.find("「"), x.find("」")
+        if z == a + 1 and (i < 0 or j < i) and not hiraki:
+            b["text"] = x[1:] if j == 0 else "「" + x
+            n += 1
+        hiraki = (hiraki or a > z) and not (hiraki and z > a)
+        out.append(b)
+    if n:
+        art["blocks"] = out
+    return n
 
 
 # ── 実在しない名前で名乗らせない（2026-09-08 に足した弁。守るもの：名乗り）──
@@ -5861,6 +5896,7 @@ def main() -> int:
             log("  ・題名に狙いの言葉を入れました：%s" % art["title"])
         if daimei_kingaku_nuku(art):
             log("  ・題名から金額を外しました：%s" % art["title"])
+        kakko_naosu(art)                    # 題に言葉を足したり金額を外したりしたあとの、片方だけのかっこ
         n_kaishu = kaishu_naosu(art)
         if n_kaishu:
             log("  ・「不用品回収」をフッ軽の約束にしていた所を %d か所「不用品の片付け」に言い換えました" % n_kaishu)
