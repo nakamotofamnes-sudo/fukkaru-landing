@@ -849,7 +849,8 @@ _k = [
 ]
 _s = m.kakinaoshi_erabu(_k, {}, set(), None)
 onaji('書き直し①：富士市の古い書き方のうち、更新の古いもの（剪定でも①は選ぶ）', (_s['kubun'], _s['art']['slug']), ('①', 'fuji-sentei-furui'))
-_s = m.kakinaoshi_erabu(_k, {'fuji-sentei-furui': '2026-10-10'}, {'fuji-furui-saki'}, None)
+# 日付は「10日前」で作る（決まった日付で書くと、60日たった日から、この試しが✗になる。12/9 からそうなっていた）
+_s = m.kakinaoshi_erabu(_k, {'fuji-sentei-furui': (m.date.today() - m.timedelta(days=10)).isoformat()}, {'fuji-furui-saki'}, None)
 onaji('書き直し①：書き直して60日たたない記事・PRで止めている記事は選ばない', (_s['kubun'], _s['art']['slug']), ('①', 'fuji-furui-ato'))
 _s = m.kakinaoshi_erabu(_k[2:4] + _k[5:], {}, set(), None)
 onaji('書き直し①：富士市以外・梱包材の話の古い書き方と、お返事待ちの記事は、③にも回さない', _s, None)
@@ -1961,12 +1962,13 @@ m.seikei(_art_b)
 kazoeru('抜根の記事まるごと：ごみの形を差し込まない', [json.dumps(b, ensure_ascii=False) for b in _art_b['blocks'] if 'ごみとして出す' in json.dumps(b, ensure_ascii=False) and b.get('type') != 'note'])
 
 # slug が既存と同じときは、こちらでよける（12/6：物置組立×富士宮市で4回続けて落ちた）
-_done = [{'slug': 'fujinomiya-monooki-kumitate-benriya'}, {'slug': 'zz-tameshi-2'}]
-_a1 = {'slug': 'fujinomiya-monooki-kumitate-benriya'}; m.slug_yokeru(_a1, _done)
+# 名前は作り物にする（本物の名前で書いたら、本物の「-2」の記事ができた日から、この試しが✗になった）
+_done = [{'slug': 'zz-monooki-aru'}, {'slug': 'zz-tameshi-2'}]
+_a1 = {'slug': 'zz-monooki-aru'}; m.slug_yokeru(_a1, _done)
 _a2 = {'slug': 'zz-tameshi'}; _done2 = _done + [{'slug': 'zz-tameshi'}]; m.slug_yokeru(_a2, _done2)
 _a3 = {'slug': 'atarashii-namae-tameshi'}; _r3 = m.slug_yokeru(_a3, _done)
 kazoeru('slug をよける', [x for x in [
-    '' if _a1['slug'] == 'fujinomiya-monooki-kumitate-benriya-2' else '既存と同じ → %s' % _a1['slug'],
+    '' if _a1['slug'] == 'zz-monooki-aru-2' else '既存と同じ → %s' % _a1['slug'],
     '' if _a2['slug'] == 'zz-tameshi-3' else '-2 も埋まっている → %s' % _a2['slug'],
     '' if (_a3['slug'] == 'atarashii-namae-tameshi' and _r3 == '') else 'かぶらない名前を変えた → %s' % _a3['slug'],
 ] if x])

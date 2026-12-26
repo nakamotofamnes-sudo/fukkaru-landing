@@ -1,0 +1,231 @@
+"""待つ回（2026-12-27）の試し。鍵もgitもAIも使わない。
+
+打つもの（scripts/blog で）：/usr/bin/python3 tameshi/matsu.py
+
+見ること
+- 条件がそろわない定時の回は、何も書かずに 0 で終わり、理由を残す（効くこと）
+- 狙いや記事を指定した回・手で動かした回は、今までどおり通る（効きすぎないこと）
+- 許認可の線の直し（①）は、待たずに通る
+- 数字が取れないときに、古い順へ進まない
+"""
+import contextlib
+import io
+import os
+import sys
+import tempfile
+from datetime import date, timedelta
+from pathlib import Path
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+for k in ("FUKKARU_BLOG_TARGET", "FUKKARU_KAKINAOSHI_SLUG", "GITHUB_ACTIONS"):
+    os.environ.pop(k, None)
+import blog as m
+
+HON = {k: getattr(m, k) for k in dir(m)}        # 本物の中身（すげ替えたあと、毎回ここから戻す）
+machigai = 0
+
+
+def mite(na, deta, nozomi):
+    global machigai
+    if deta == nozomi:
+        print("○", na)
+    else:
+        machigai += 1
+        print("✗", na, "\n     出た:", deta, "／ 望み:", nozomi)
+
+
+def mae(n):
+    return (date.today() - timedelta(days=n)).isoformat()
+
+
+def kiji(slug, title, hi=60):
+    return {"slug": slug, "title": title, "publishDate": mae(hi), "updatedDate": mae(hi), "blocks": []}
+
+
+NERAI_FILE = Path(tempfile.mkdtemp()) / "狙い.txt"
+
+
+def junbi(**kae):
+    """毎回、本物に戻してから、要るところだけすげ替える"""
+    for k, v in HON.items():
+        if not k.startswith("__"):
+            setattr(m, k, v)
+    m.kiroku_g = []
+    m.log = lambda s: m.kiroku_g.append(s)
+    m.MATSU = True
+    m.TARGETS = NERAI_FILE
+    m.nerai_kiji_yomu = lambda: {"物置組立:富士市": ["a1"]}
+    m.kensaku_kotoba_zenbu = lambda hi=90: []
+    for k, v in kae.items():
+        setattr(m, k, v)
+
+
+def nerai(*gyou):
+    NERAI_FILE.write_text("# 説明\n" + "\n".join(gyou) + "\n", encoding="utf-8")
+
+
+def rows(**k):
+    return [{"keys": [q.replace("_", " ")], "impressions": n} for q, n in k.items()]
+
+
+# ── 狙い.txt の印（◎） ──
+junbi()
+nerai("物置組立:富士市", "◎草刈り:沼津市:沼津 草刈り", "◎ 家具の移動 : 富士宮市", "#◎消した行:富士市")
+mite("印は外して読む（ほかの道具が、印の付いた名前で動かないように）", m.read_targets(),
+     [("物置組立", "富士市"), ("草刈り", "沼津市", "沼津 草刈り"), ("家具の移動", "富士宮市")])
+mite("印の付いた行だけを拾う（# の行は見ない）", m.nerai_shirushi(), {("草刈り", "沼津市"), ("家具の移動", "富士宮市")})
+
+# ── 10時・16時（新しい記事） ──
+FURUI = [kiji("a1", "富士市で物置組立はどこに頼む？", 60)]
+nerai("物置組立:富士市", "外壁の高圧洗浄:富士市:外壁 高圧洗浄 富士市", "家具の移動:沼津市:家具 移動 沼津市")
+
+junbi()
+r = m.shinki_erabu(FURUI + [kiji("b", "きのうの記事", 1)])
+mite("きのう新しい記事が出ている → 待つ", (r[0], r[1]), ("matsu", "新しい記事がきのう出ています（きのうの記事）。出てから7日あけます"))
+junbi()
+mite("6日前 → まだ待つ", m.shinki_erabu(FURUI + [kiji("b", "x", 6)])[0:1], ("matsu",))
+junbi(kensaku_kotoba_zenbu=lambda hi=90: rows(**{"沼津_家具_移動_業者": 5}))
+mite("7日前 → 間はあいた。実際に検索されている狙いがあれば書く", m.shinki_erabu(FURUI + [kiji("b", "x", 7)]), ("kaku", "家具の移動", "沼津市"))
+mite("　そのとき、狙う検索語も渡す", m.NERAI_GO, "家具 移動 沼津市")
+junbi(kensaku_kotoba_zenbu=lambda hi=90: rows(**{"沼津_家具_移動": 4}))
+mite("検索の表示が4回 → 届かないので待つ", m.shinki_erabu(FURUI)[0:1], ("matsu",))
+junbi(kensaku_kotoba_zenbu=lambda hi=90: rows(**{"沼津市_家具_移動": 6, "富士市_外壁_高圧洗浄": 9}))
+mite("2つとも検索されていれば、多いほうを書く", m.shinki_erabu(FURUI), ("kaku", "外壁の高圧洗浄", "富士市"))
+junbi(kensaku_kotoba_zenbu=lambda hi=90: rows(**{"富士市_家具_移動": 50, "沼津市_家具": 50}))
+mite("地域や言葉が欠けた検索は、数えない", m.shinki_erabu(FURUI)[0:1], ("matsu",))
+junbi(kensaku_kotoba_zenbu=lambda hi=90: None)
+mite("検索の数字が取れない → 待つ（あて推量で書かない）", m.shinki_erabu(FURUI), ("matsu", "検索の数字が取れないので、書いてよいか決められません"))
+
+yobareta = []
+nerai("物置組立:富士市", "外壁の高圧洗浄:富士市", "◎家具の移動:沼津市:家具 移動 沼津市")
+junbi(kensaku_kotoba_zenbu=lambda hi=90: yobareta.append(1))
+mite("◎ の付いた狙いは、検索の数字が無くても書く", (m.shinki_erabu(FURUI), yobareta), (("kaku", "家具の移動", "沼津市"), []))
+junbi()
+mite("◎ が付いていても、7日の間は守る", m.shinki_erabu(FURUI + [kiji("b", "x", 2)])[0:1], ("matsu",))
+nerai("◎物置組立:富士市")
+junbi()
+mite("◎ が付いていても、もう記事がある狙いは書かない", m.shinki_erabu(FURUI),
+     ("matsu", "新しく書ける狙いがありません（狙い.txt の行は、どれももう記事があります）"))
+nerai("物置組立:富士市")
+junbi()
+mite("公開日の無い記事・記事が0本でも止まらない", (m.shinki_erabu([{"slug": "x", "title": "y", "blocks": []}])[0], m.shinki_erabu([])[0]), ("matsu", "matsu"))
+
+# ── 入口（main）：待つのは定時の回だけ ──
+nerai("物置組立:富士市")
+
+
+def aruku(mode, matsu, env=None, **kae):
+    """main() を通して、AIを呼んだか・何を返したかを見る"""
+    yonda = []
+
+    def gen(p):
+        yonda.append(1)
+        raise RuntimeError("試しなので作らない")
+    junbi(MODE=mode, KEY="x", GH_PAT="", MATSU=matsu, gen_text=gen, existing=lambda: FURUI + [kiji("b", "きのうの記事", 1)], **kae)
+    for k in ("FUKKARU_BLOG_TARGET", "FUKKARU_KAKINAOSHI_SLUG"):
+        os.environ.pop(k, None)
+    os.environ.update(env or {})
+    try:
+        r = m.main()
+    finally:
+        for k in env or {}:
+            os.environ.pop(k, None)
+    return r, bool(yonda)
+
+
+mite("定時の10時：待つ回は、AIを呼ばずに 0 で終わる", aruku("dry", True), (0, False))
+mite("　理由が記録に残る", any("この回は待ちます：新しい記事がきのう出ています" in x for x in m.kiroku_g), True)
+mite("定時でも、狙いを指定した回は通る（AIを呼ぶ）", aruku("dry", True, {"FUKKARU_BLOG_TARGET": "草刈り:富士市"}), (1, True))
+mite("手で動かした回（待つ決まりなし）は、今までの選び方に行く",
+     aruku("dry", False, nerai_kaburi_yokeru=lambda done: ("owari", 7)), (7, False))
+
+# ── 13時（書き直し） ──
+KOUHO = {"①": [], "②": [], "③": []}
+
+
+def kouho_uso(done, kiroku, pr, juni):
+    aru = {a["slug"] for a in done}
+    out = [k for k in KOUHO["①"] if k["art"]["slug"] in aru]
+    if juni:
+        out += [k for k in KOUHO["②"] if k["art"]["slug"] in aru]
+    return out + [k for k in KOUHO["③"] if k["art"]["slug"] in aru]
+
+
+def k(slug, kubun):
+    return {"art": kiji(slug, slug), "kubun": kubun, "midashi": "m", "riyuu": "r"}
+
+
+def naoshi(hi=None, midoku=(), click=(), soudan=(), juni=True, **kae):
+    def ng(*a):
+        raise RuntimeError("取れない")
+    junbi(kakinaoshi_kouho=kouho_uso, kakinaoshi_kiroku=lambda: {},
+          kakinaoshi_hi=lambda: {} if hi is None else {"mae": date.today() - timedelta(days=hi)},
+          kensaku_midoku=(ng if midoku is None else lambda tok, n: list(midoku)),
+          kensaku_click_zenkikan=(ng if click is None else lambda tok: {"/blog/%s/" % s for s in click}),
+          soudan_kiji=(ng if soudan is None else lambda d=None: {"/blog/%s/" % s for s in soudan}), **kae)
+    r = m.naoshi_matsu([kiji(s, s) for s in ("p", "q", "r", "s")], set(), {"tok": "t", "page": {}} if juni else None)
+    return [x["art"]["slug"] for x in r[0]], r[1][:10]
+
+
+KOUHO.update({"①": [k("p", "①")], "②": [k("q", "②")], "③": [k("s", "③")]})
+mite("①（許認可の線の直し）は、きのう書き直していても、数字が無くても通す", naoshi(hi=1, juni=False, midoku=range(30)), (["p"], ""))
+KOUHO["①"] = []
+mite("書き直しが6日前 → 待つ", naoshi(hi=6), ([], "書き直しが6日前に出"))
+mite("7日前 → ②を選ぶ", naoshi(hi=7), (["q"], ""))
+mite("検索の数字が取れない → 待つ（古い順の③へ進まない）", naoshi(hi=7, juni=False), ([], "検索の数字が取れない"))
+mite("まだ読まれていない書き直しが10本 → 待つ", naoshi(hi=7, midoku=range(10)), ([], "Google がまだ"))
+mite("9本 → 通す", naoshi(hi=7, midoku=range(9)), (["q"], ""))
+mite("最後に読んだ日が取れない → 待つ", naoshi(hi=7, midoku=None), ([], "Google が最後"))
+mite("前にクリックのあった記事は選ばない", naoshi(hi=7, click=("q",)), ([], "検索で上がる見込みが"))
+mite("前に相談のあった記事も選ばない", naoshi(hi=7, soudan=("q",)), ([], "検索で上がる見込みが"))
+mite("クリックが確かめられない → 待つ", naoshi(hi=7, click=None), ([], "前にクリックや相談の"))
+mite("相談が確かめられない → 待つ", naoshi(hi=7, soudan=None), ([], "前にクリックや相談の"))
+KOUHO["②"] = []
+mite("②が無ければ待つ（③へ進まない）", naoshi(hi=7), ([], "検索で上がる見込みが"))
+KOUHO["②"] = [k("q", "②"), k("r", "②")]
+mite("候補が2本あれば、順番のまま渡す", naoshi(hi=7), (["q", "r"], ""))
+
+
+def aruku13(matsu, env=None):
+    kaita = []
+    junbi(MODE="kakinaoshi-dry", KEY="x", GH_PAT="", MATSU=matsu, existing=lambda: [kiji(s, s) for s in ("p", "q", "r", "s")],
+          kakinaoshi_kouho=kouho_uso, kakinaoshi_kiroku=lambda: {}, kensaku_juni=lambda: {"tok": "t", "page": {}},
+          kakinaoshi_hi=lambda: {"mae": date.today()}, kakinaoshi_kaku=lambda s, d: kaita.append(s["art"]["slug"]))
+    os.environ.update(env or {})
+    try:
+        r = m.main()
+    finally:
+        for x in env or {}:
+            os.environ.pop(x, None)
+    return r, kaita
+
+
+mite("定時の13時：今日もう書き直していれば、AIを呼ばずに 0 で終わる", aruku13(True), (0, []))
+mite("定時でも、記事を指定した回は通る", aruku13(True, {"FUKKARU_KAKINAOSHI_SLUG": "s"}), (1, ["s"]))
+mite("手で動かした回（待つ決まりなし）は、今までどおり2本まで試す", aruku13(False), (1, ["q", "r"]))
+
+# ── 書き直しが本番に入った日・住所のそろえ方 ──
+junbi()
+hi = m.kakinaoshi_hi()
+mite("書き直しの日付は、記録のある記事の全部にある", set(m.kakinaoshi_kiroku()) - set(hi), set())
+mite("　本番に入った日は、PRを作った日より前にならない", [s for s, x in m.kakinaoshi_kiroku().items() if hi[s] < m._hi(x)], [])
+mite("住所は、終わりの / と ?# をそろえて比べる",
+     [m._michi(x) for x in ("https://fukkaru.creo-sumai.jp/blog/a", "/blog/a/", "/blog/a/?x=1#b")], ["/blog/a/"] * 3)
+
+# ── GitHub の知らせ（見張りが読む） ──
+junbi()
+f = io.StringIO()
+os.environ["GITHUB_ACTIONS"] = "true"
+with contextlib.redirect_stdout(f):
+    r = m.matsu("1行目\n2行目")
+os.environ.pop("GITHUB_ACTIONS")
+mite("待つ理由は、1行の知らせとして出る（改行で切れない）", (r, f.getvalue()), (0, "::notice title=待つ回::1行目 2行目\n"))
+
+# ── blog.yml：定時の回だけに付いているか ──
+yml = (Path(__file__).resolve().parents[3] / ".github" / "workflows" / "blog.yml").read_text(encoding="utf-8")
+gyou = [x.strip() for x in yml.splitlines() if x.strip().startswith("FUKKARU_BLOG_MATSU:")]
+mite("blog.yml は、定時の回（か、試しで選んだ回）だけに待つ決まりを付けている", gyou,
+     ["FUKKARU_BLOG_MATSU: ${{ (github.event_name == 'schedule' || inputs.matsu) && '1' || '0' }}"])
+
+print("\nちがったもの 合計:", machigai)
+sys.exit(1 if machigai else 0)

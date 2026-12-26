@@ -516,8 +516,28 @@ def read_targets() -> list[tuple]:
         svc, _, area = line.partition(":")
         area, _, go = area.partition(":")
         svc, area, go = svc.strip(), area.strip(), go.strip()
+        svc = svc.lstrip(NERAI_SHIRUSHI).strip()      # 頭の ◎ は、下の nerai_shirushi() が読む印
         if svc and area:
             out.append((svc, area, go) if go else (svc, area))
+    return out
+
+
+NERAI_SHIRUSHI = "◎"      # 狙い.txt の行の頭に付ける印：検索の数字が無くても書く、と中元さんが決めた狙い
+
+
+def nerai_shirushi() -> set[tuple[str, str]]:
+    """頭に ◎ の付いた狙い（(サービス, 地域)）。待つ日の決まりで、検索の需要が無くても新しく書いてよい"""
+    if not TARGETS.exists():
+        return set()
+    out = set()
+    for line in TARGETS.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line.startswith(NERAI_SHIRUSHI) or ":" not in line:
+            continue
+        svc, _, area = line.lstrip(NERAI_SHIRUSHI).partition(":")
+        svc, area = svc.strip(), area.partition(":")[0].strip()
+        if svc and area:
+            out.add((svc, area))
     return out
 
 
@@ -746,6 +766,105 @@ def nerai_kaburi_yokeru(done: list[dict]) -> tuple:
     log("✗ 狙いの一覧をひと回り見ましたが、新しく書ける狙いも、いま書き直せる記事もありませんでした。"
         "狙い.txt に、まだ記事の無い狙いを足してください（候補は scripts/blog/nerai_kouho.py で拾えます）")
     return ("owari", 1)
+
+
+# ── 待つ回（2026-12-27。中元さんが GPT の意見を渡してくださって、数字と突き合わせて決めた形） ──
+# 1日3回（10時・13時・16時）動くのは同じ。**毎回なにか出すのをやめて、条件がそろった回だけ出す。**
+# そろわない回は、何も変えずに正常に終わり、理由を記録に残す。
+#
+# なぜ（2026-12-26〜27 に測った）：
+#   ・書き直した63本のうち30本を、Google がまだ読んでいなかった（読まれるまで、まん中の値で25日）。
+#     読まれる前に次々と直しても、効いたかどうかを確かめられない
+#   ・11/27 から後に公開した58本は、28日で検索の表示389回・クリック8回。本数を増やしてもクリックは増えていない
+#   ・書き直した記事は、前後28日の表示が 637回→277回（32本）。同じ期間の、書き直していない記事は 0.77倍。
+#     表示の多い記事を選んで直していたので、下がったのを書き直しのせいとは言えない。**効いた、とも言えない**
+#   ・まだ記事の無い狙い7行は、直近90日の検索に1度も出ていなかった
+#
+# **待つのは定時の回だけ。**手で動かした回・管制の「ブログをもう1本」・狙いや記事を指定した回は、今までどおり通る。
+# 元の「1日2本＋書き直し1本」に戻すときは、blog.yml の FUKKARU_BLOG_MATSU を '0' にする（1行）。
+MATSU = (os.environ.get("FUKKARU_BLOG_MATSU") or "0").strip() == "1"
+MATSU_SHINKI = 7          # 新しい記事が出てから、この日数がたつまで、次の新しい記事を出さない（人が書いた記事も数える）
+MATSU_NAOSHI = 7          # 書き直しを出してから、この日数がたつまで、次の書き直しをしない
+MATSU_MIDOKU = 10         # Google がまだ読んでいない書き直しが、この本数以上あるあいだは、書き直しを足さない
+MATSU_KOTOBA = 5          # 新しく書くのは、狙いの検索語の表示が直近90日でこの回数以上あるとき（頭に ◎ のある狙いは別）
+MATSU_KOTOBA_HI = 90
+
+
+def matsu(riyuu: str) -> int:
+    """何も変えずに、正常に終わる。理由は記録と、GitHub の知らせ（notice）に残す。
+    記録（_ログ.txt）は記事と一緒にしかコミットしないので、待つ回の理由は本番のファイルには残らない。
+    Mac の見張り（~/.fukkaru/kiji_unten.py）は、この知らせを読んで「止まった」と「待った」を見分ける。
+    **題の「待つ回」は、見張りの側と同じ言葉**（変えるときは両方）"""
+    log("・この回は待ちます：%s" % riyuu)
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print("::notice title=待つ回::%s" % re.sub(r"\s+", " ", riyuu))
+    return 0
+
+
+def _nannichi(d: date) -> str:
+    n = (date.today() - d).days
+    return "今日" if n <= 0 else ("きのう" if n == 1 else "%d日前に" % n)
+
+
+def _kotoba_wake(t: tuple) -> list[str]:
+    """狙いの検索語を、言葉に分ける（地名の「市・町・村」は外す。「沼津」とだけ打つ人もいるため）"""
+    go = t[2] if len(t) > 2 else "%s %s" % (_nerai_kata(t[0]), t[1])
+    return [re.sub(r"(?<=.)[市町村]$", "", w) for w in re.split(r"[\s　・]+", go) if w]
+
+
+def nerai_hyouji(t: tuple, rows: list) -> int:
+    """その狙いの言葉が全部入っている検索の、表示の回数の合計"""
+    w = _kotoba_wake(t)
+    return sum(int(r.get("impressions", 0)) for r in rows
+               if w and all(x in r["keys"][0] for x in w)) if rows else 0
+
+
+def kensaku_kotoba_zenbu(hi: int = MATSU_KOTOBA_HI) -> list | None:
+    """直近の検索の言葉を全部（言葉ごとの表示の回数）。取れなければ None"""
+    try:
+        d = _gsc_kagi()
+        if not d:
+            return None
+        end = date.today() - timedelta(days=3)
+        return _gsc_query(_gsc_token(d), {"startDate": (end - timedelta(days=hi - 1)).isoformat(),
+                                          "endDate": end.isoformat(), "dimensions": ["query"], "rowLimit": 25000})
+    except Exception as e:
+        log("  ・検索の言葉が取れませんでした（%s）" % str(e)[:100])
+        return None
+
+
+def shinki_erabu(done: list[dict]) -> tuple:
+    """定時の回で、新しい記事を書いてよいかを決める。
+    返すもの：("kaku", サービス, 地域)＝書く／("matsu", 理由)＝待つ"""
+    global NERAI_GO
+    # ① この7日に、新しい記事が出ていないか
+    saikin = sorted(((_hi(a.get("publishDate")), str(a.get("title", ""))) for a in done if _hi(a.get("publishDate"))),
+                    reverse=True)
+    if saikin and (date.today() - saikin[0][0]).days < MATSU_SHINKI:
+        return ("matsu", "新しい記事が%s出ています（%s）。出てから%d日あけます"
+                % (_nannichi(saikin[0][0]), saikin[0][1][:40], MATSU_SHINKI))
+    # ② まだ記事の無い狙いがあるか
+    kiroku = nerai_kiji_yomu()
+    nashi = [t for t in read_targets() if not nerai_aru_kiji(t[0], t[1], done, kiroku)]
+    if not nashi:
+        return ("matsu", "新しく書ける狙いがありません（狙い.txt の行は、どれももう記事があります）")
+    # ③ 中元さんの印（◎）があるか、実際に検索されている言葉か
+    shirushi = nerai_shirushi()
+    erabu = [t for t in nashi if (t[0], t[1]) in shirushi]
+    if not erabu:
+        rows = kensaku_kotoba_zenbu()
+        if rows is None:
+            return ("matsu", "検索の数字が取れないので、書いてよいか決められません")
+        kazu = sorted(((nerai_hyouji(t, rows), -i, t) for i, t in enumerate(nashi)), reverse=True)
+        if kazu[0][0] < MATSU_KOTOBA:
+            return ("matsu", "まだ記事の無い狙いは%d行ありますが、どれも検索の表示が直近%d日で%d回に届きません（いちばん多くて%d回）"
+                    % (len(nashi), MATSU_KOTOBA_HI, MATSU_KOTOBA, kazu[0][0]))
+        erabu = [kazu[0][2]]
+        log("  ・狙い「%s × %s」は、直近%d日の検索で%d回表示されています"
+            % (erabu[0][0], erabu[0][1], MATSU_KOTOBA_HI, kazu[0][0]))
+    t = erabu[0]
+    NERAI_GO = t[2] if len(t) > 2 else ""
+    return ("kaku", t[0], t[1])
 
 
 # 記事の切り口。**同じ切り口が続くとタイトルの型もそろってしまう**ので、
@@ -4395,6 +4514,7 @@ KAKINAOSHI_TEDE = {
     "roujin-home-hikkoshi-nimotsu-benriya": "老人ホーム・施設間の引っ越し（12/23・実際の仕事と写真をもとに人が書いた）",
     "roujin-home-taikyo-nimotsu-katazuke": "老人ホームの退去と荷物（12/23・契約書のひな形と民法・裁判所を原文で確かめて人が書いた）",
     "hikkoshi-ikea-kagu-kotowarareru-riyuu": "引越し業者がIKEAの家具を嫌がる理由（#471・人が書いた）",
+    "fuji-jari-bouzosheet-benriya": "砂利敷きと防草シート（12/27・資材費の見方と写真の撮り方を人が書いた）",
 }
 
 # クリックのある記事は書き直さない（2026-12-06 中元さん「クリックがあるやつは貴重に扱っていきましょう」）。
@@ -4802,14 +4922,14 @@ def _gsc_kagi() -> dict | None:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
 
-def _gsc_token(d: dict) -> str:
+def _gsc_token(d: dict, scope: str = "https://www.googleapis.com/auth/webmasters.readonly") -> str:
     """機械用の利用者として、Googleの通行証をもらう（analytics.py の sa_token と同じ手順）。
     署名は cryptography があればそれで、無ければ openssl で（Mac の /usr/bin/python3 にも、Actions にも入れずに済む）"""
     import base64
     import time
     b64 = lambda x: base64.urlsafe_b64encode(x).rstrip(b"=")
     now = int(time.time())
-    claim = {"iss": d["client_email"], "scope": "https://www.googleapis.com/auth/webmasters.readonly",
+    claim = {"iss": d["client_email"], "scope": scope,
              "aud": "https://oauth2.googleapis.com/token", "iat": now, "exp": now + 3600}
     head = (b64(json.dumps({"alg": "RS256", "typ": "JWT"}).encode()) + b"."
             + b64(json.dumps(claim).encode()))
@@ -4947,6 +5067,126 @@ def kensaku_kotoba(juni: dict, slug: str) -> list[dict]:
             "juni": round(float(r.get("position", 0)), 1)} for r in rows
            if not _KAISHA_MEI.search(r["keys"][0])]
     return sorted(out, key=lambda x: -x["hyoji"])
+
+
+# ── 書き直しを待つか（2026-12-27。上の「待つ回」の続き） ──
+def kensaku_click_zenkikan(tok: str) -> set[str]:
+    """公開してから今までに、検索で1度でもクリックされたページの住所（/blog/<slug>/）。
+    中元さん 12/6「クリックがあるやつは貴重に扱っていきましょう」。直近28日に0回でも、前にあった記事は残す"""
+    end = date.today() - timedelta(days=3)
+    rows = _gsc_query(tok, {"startDate": (end - timedelta(days=480)).isoformat(), "endDate": end.isoformat(),
+                            "dimensions": ["page"], "rowLimit": 25000})
+    return {_michi(r["keys"][0]) for r in rows if int(r.get("clicks", 0)) > 0}
+
+
+def _michi(u: str) -> str:
+    """ページの住所を、終わりに / を付けた道だけの形にそろえる"""
+    p = urllib.parse.urlparse(u).path
+    return p if p.endswith("/") else p + "/"
+
+
+def soudan_kiji(d: dict | None = None) -> set[str]:
+    """直近90日に、LINE・電話・見積もりの予約が押されたページの住所。相談の入口になっている記事は、機械で直さない。
+    Google アナリティクスを読む（鍵はサーチコンソールと同じ）。取れなければ例外を出す（呼ぶ側で待つ）"""
+    tok = _gsc_token(d or _gsc_kagi(), "https://www.googleapis.com/auth/analytics.readonly")
+    body = {"dateRanges": [{"startDate": "90daysAgo", "endDate": "today"}],
+            "dimensions": [{"name": "pagePath"}, {"name": "eventName"}, {"name": "linkUrl"}],
+            "metrics": [{"name": "eventCount"}], "limit": 25000,
+            "dimensionFilter": {"orGroup": {"expressions": [
+                {"filter": {"fieldName": "eventName", "stringFilter": {"matchType": "BEGINS_WITH", "value": "soudan_"}}},
+                {"filter": {"fieldName": "eventName", "stringFilter": {"value": "yoyaku_kari"}}},
+                {"filter": {"fieldName": "linkUrl", "stringFilter": {"matchType": "CONTAINS", "value": "lin.ee"}}},
+                {"filter": {"fieldName": "linkUrl", "stringFilter": {"matchType": "BEGINS_WITH", "value": "tel:"}}}]}}}
+    req = urllib.request.Request("https://analyticsdata.googleapis.com/v1beta/properties/%s:runReport" % GA_PROPERTY,
+                                 data=json.dumps(body).encode(),
+                                 headers={"Authorization": "Bearer " + tok, "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        rows = json.loads(r.read().decode("utf-8")).get("rows", [])
+    return {_michi(x["dimensionValues"][0]["value"]) for x in rows}
+
+
+GA_PROPERTY = "543340670"
+
+
+def kakinaoshi_hi() -> dict[str, date]:
+    """書き直しが本番に入った日（slug → いちばん新しい日）。記録の日付は「PRを作った日」で、
+    はじめのうちは何日か後に人がマージしていたので、記録のファイルが main に入った日を見る。git で取れなければ記録の日付"""
+    out = {s: d for s, d in ((s, _hi(x)) for s, x in kakinaoshi_kiroku().items()) if d}
+    try:
+        naka = subprocess.run(["git", "-C", str(REPO), "-c", "core.quotepath=false", "log", "--diff-filter=A",
+                               "--name-only", "--format=@%cI", "--", str(KAKINAOSHI_DIR.relative_to(REPO))],
+                              capture_output=True, text=True, timeout=60).stdout
+    except Exception:
+        return out
+    hi = None
+    for g in naka.splitlines():
+        if g.startswith("@"):
+            hi = _hi(g[1:])
+        m = re.search(r"/\d{4}-\d{2}-\d{2}-([a-z0-9-]+)\.json$", g)
+        if m and hi and hi > out.get(m.group(1), date.min):
+            out[m.group(1)] = hi
+    return out
+
+
+def kensaku_midoku(tok: str, naoshi: dict[str, date]) -> list[str]:
+    """直近60日に書き直した記事のうち、Google がまだ読み直していないもの。
+    URL検査の「最後に読んだ日」が、本番に入った日より後でなければ、まだ。取れなければ例外を出す（呼ぶ側で待つ）"""
+    from concurrent.futures import ThreadPoolExecutor
+    kyou = date.today()
+    miru = [s for s, d in naoshi.items() if (kyou - d).days < KAKINAOSHI_AIDA]
+
+    def yomareta(slug: str) -> bool:
+        body = {"inspectionUrl": SITE + "blog/%s/" % slug, "siteUrl": SITE, "languageCode": "ja"}
+        for kai in (1, 2):
+            try:
+                req = urllib.request.Request("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect",
+                                             data=json.dumps(body).encode(),
+                                             headers={"Authorization": "Bearer " + tok,
+                                                      "Content-Type": "application/json"})
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    x = json.loads(r.read().decode("utf-8"))
+                break
+            except Exception:
+                if kai == 2:
+                    raise
+        t = _hi(((x.get("inspectionResult") or {}).get("indexStatusResult") or {}).get("lastCrawlTime"))
+        return bool(t and t > naoshi[slug])
+    with ThreadPoolExecutor(12) as ex:
+        return [s for s, y in zip(miru, ex.map(yomareta, miru)) if not y]
+
+
+def naoshi_matsu(done: list[dict], pr_kiji: set[str], juni: dict | None) -> tuple[list[dict], str]:
+    """定時の回で、書き直してよい候補（選ぶ順）と、待つ理由を返す。候補があれば理由は空、待つなら候補は空。
+    ①（9/23 より前のごみの書き方）は、許認可の線の直しなので、待たずに通す。
+    ②（検索で上がる見込みが大きい記事）は、7日に1本まで・Google が読み終わるまで待つ・
+    1度でもクリックや相談のあった記事は除く。**③（古い順）は、定時の回では選ばない**"""
+    kiroku = kakinaoshi_kiroku()
+    ichi = [k for k in kakinaoshi_kouho(done, kiroku, pr_kiji, None) if k["kubun"] == "①"]
+    if ichi:
+        return ichi, ""
+    naoshi = kakinaoshi_hi()
+    if naoshi:
+        slug, hi = max(naoshi.items(), key=lambda x: x[1])
+        if (date.today() - hi).days < MATSU_NAOSHI:
+            return [], "書き直しが%s出ています（%s）。出てから%d日あけます" % (_nannichi(hi), slug, MATSU_NAOSHI)
+    if not juni:
+        return [], "検索の数字が取れないので、どれを直してよいか決められません（古い順には進みません）"
+    try:
+        midoku = kensaku_midoku(juni["tok"], naoshi)
+    except Exception as e:
+        return [], "Google が最後に読んだ日を取れないので、決められません（%s）" % str(e)[:80]
+    if len(midoku) >= MATSU_MIDOKU:
+        return [], ("Google がまだ読み直していない書き直しが%d本あります。%d本を切るまで、書き直しを足しません"
+                    % (len(midoku), MATSU_MIDOKU))
+    try:
+        mamoru = kensaku_click_zenkikan(juni["tok"]) | soudan_kiji()
+    except Exception as e:
+        return [], "前にクリックや相談のあった記事を確かめられないので、決められません（%s）" % str(e)[:80]
+    nokori = [a for a in done if "/blog/%s/" % a.get("slug") not in mamoru]
+    ni = [k for k in kakinaoshi_kouho(nokori, kiroku, pr_kiji, juni) if k["kubun"] == "②"]
+    if not ni:
+        return [], "検索で上がる見込みが大きくて、機械で直してよい記事が、いまはありません"
+    return ni, ""
 
 
 # ── どの記事を書き直すか ──
@@ -5395,7 +5635,13 @@ def kakinaoshi() -> int:
             "riyuu": ("いまの会社の前提（料金・ごみの書き方・受けている仕事）に合わせて、"
                       "検索した人が知りたい順に、読みやすく書き直してください。")}]
     else:
-        kouho = kakinaoshi_kouho(done, kakinaoshi_kiroku(), pr_kiji, juni)[:KAKINAOSHI_KOUHO]
+        if MATSU:                             # 定時の回：条件がそろった回だけ書き直す（2026-12-27〜）
+            kouho, riyuu = naoshi_matsu(done, pr_kiji, juni)
+            if riyuu:
+                return matsu(riyuu)
+        else:
+            kouho = kakinaoshi_kouho(done, kakinaoshi_kiroku(), pr_kiji, juni)
+        kouho = kouho[:KAKINAOSHI_KOUHO]
     if not kouho:
         log("・書き直せる記事がありませんでした")
         return 0
@@ -5586,6 +5832,11 @@ def main() -> int:
     done = existing()
     if (os.environ.get("FUKKARU_BLOG_TARGET") or "").strip():
         service, area = pick_target(done)     # 手で狙いを指定したときは、そのまま新しく書く
+    elif MATSU:
+        kime = shinki_erabu(done)             # 定時の回：条件がそろった回だけ書く（2026-12-27〜）
+        if kime[0] == "matsu":
+            return matsu(kime[1])
+        service, area = kime[1], kime[2]
     else:
         kime = nerai_kaburi_yokeru(done)
         if kime[0] == "owari":
@@ -5668,7 +5919,8 @@ def main() -> int:
     dest.write_text(json.dumps(art, ensure_ascii=False, indent=2) + "\n",
                     encoding="utf-8")
     log("  ・書きました：%s（%s）" % (dest.name, art["title"]))
-    advance_target()          # 書けたので、狙いを次へ
+    if not MATSU:
+        advance_target()      # 書けたので、狙いを次へ（待つ決まりの回は、位置ではなく条件で選ぶので動かさない）
     if MODE != "dry":
         nerai_kiji_tasu(service, area, art["slug"])   # この狙いはもう記事がある、と残す（次の周は書き直しに回る）
 
