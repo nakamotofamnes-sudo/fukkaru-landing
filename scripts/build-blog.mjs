@@ -381,8 +381,8 @@ function renderCta(block, { regularCare = false, shigoto = '' } = {}) {
     ${renderOkuru(shigoto)}
     ${kyaraImg('mitsumori', 'cta-kyara')}
     <div class="cta-buttons">
-      <a class="btn btn-line" href="${LINE_URL}" target="_blank" rel="noopener">${regularCare ? '公式LINEで定期のお手入れを相談する' : '公式LINEで相談する（登録＋成約で最大3,000円割引）'}</a>
-      <a class="btn btn-outline" href="tel:${DENWA}">電話で相談する（${DENWA}・8:00〜18:00）</a>
+      <a class="btn btn-line" href="${LINE_URL}" target="_blank" rel="noopener">${regularCare ? '公式LINEで定期のお手入れを相談する' : '公式LINEで相談する<small>登録＋成約で最大3,000円割引</small>'}</a>
+      <a class="btn btn-outline" href="tel:${DENWA}">電話で相談する<small>${DENWA}・8:00〜18:00</small></a>
       <p class="cta-hoka">${yoyaku ? '<a href="/yoyaku/">見積もりに来てほしい日を選ぶ</a>' : ''}<a href="${regularCare ? 'https://fuji.creo-sumai.jp/' : SVC_PATH}">${regularCare ? '定期のお手入れの内容・料金を見る' : '料金とサービス一覧を見る'}</a></p>
     </div>
   </div>`;
@@ -675,6 +675,9 @@ th{background:var(--canvas);font-weight:600;color:var(--ink-900)}
 .erabu small{flex:0 0 auto;font-size:13px;font-weight:500;color:var(--ink-500);font-variant-numeric:tabular-nums}
 .cta-buttons{display:flex;flex-direction:column;gap:10px;max-width:420px}
 .btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 18px;border-radius:var(--r);font-weight:600;text-decoration:none;font-size:14.5px;transition:background-color .15s,border-color .15s}
+/* ボタンの中の小さい字（割引・電話番号と時間）は、2段目に置く（2026-12-27） */
+.btn small{display:block;margin-top:2px;font-size:12.5px;font-weight:500;line-height:1.5;opacity:.88}
+.btn:has(small){flex-direction:column;padding:11px 18px}
 .btn-line{background:var(--line-green);color:#fff}
 .btn-line:hover{background:var(--line-hover)}
 .btn-outline{background:var(--surface);color:var(--ink-900);border:1px solid var(--ink-300)}

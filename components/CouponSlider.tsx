@@ -71,7 +71,7 @@ const CouponSlider: React.FC = () => {
           </li>
         </ul>
 
-        <a href="https://lin.ee/Bh5gFU6" className="btn btn-line btn-lg mt-6 w-full">
+        <a href="https://lin.ee/Bh5gFU6" data-basho="waribiki" className="btn btn-line btn-lg mt-6 w-full">
           LINEを開いて受け取る
           <ArrowRight size={17} />
         </a>

@@ -26,7 +26,7 @@ const RegularCareIntro: React.FC = () => (
         </article>
       </div>
       <div className="mt-6 flex items-start gap-2 text-[13px] leading-[1.9] text-ink-500"><Camera size={17} className="mt-1 shrink-0" aria-hidden="true" /><p>富士市・富士宮市・沼津市・静岡市に対応。来る回数、やる場所、毎月の金額を最初に決めます。範囲外の作業は先に相談し、無断で追加請求しません。表示は税込の目安。必要な初回整備は事前に別見積もりです。1回だけのお試し（日常清掃）もご相談ください。</p></div>
-      <div className="mt-7 flex flex-wrap gap-3">
+      <div className="mt-7 flex flex-wrap gap-3" data-basho="kanri">
         <a href="https://fuji.creo-sumai.jp/" className="btn btn-primary inline-flex items-center gap-2">詳しい内容・料金を見る<ArrowUpRight size={16} aria-hidden="true" /></a>
         <a href="https://lin.ee/Bh5gFU6" target="_blank" rel="noopener noreferrer" className="btn btn-line inline-flex items-center gap-2"><MessageCircle size={17} aria-hidden="true" />LINEで無料相談する</a>
       </div>

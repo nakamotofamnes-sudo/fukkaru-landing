@@ -56,7 +56,7 @@ const REI: Rei[] = [
     title: '雨の日の運搬',
     caption: '雨の日は、荷物をシートで覆い、ベルトで固定して運びます。',
     ato: { src: '/jisseki/unpan-ame.jpg', alt: '軽トラックの荷台。荷物を青いシートで覆い、ベルトで固定している', label: '積み込み' },
-    link: '/blog/fuji-unpan-kaitori-guide/',
+    link: '/blog/hikkoshi-unpan/',
   },
   {
     shigoto: '草刈り',
@@ -96,6 +96,7 @@ const REI: Rei[] = [
     title: '古い小屋のまわりの片付け',
     caption: '木とトタンの古い小屋。中に残っていた物や傷んだ木材を、袋や束にまとめて片付けました。長く手が入っていない場所も、写真を見てご相談に乗ります。',
     ato: { src: '/jisseki/koya-katazuke.jpg', alt: '古い小屋の前。傷んだ木材やトタンを袋にまとめているところ', label: '作業中' },
+    link: '/blog/katazuke/',
   },
   {
     shigoto: '家具・家電の運搬',
@@ -103,7 +104,7 @@ const REI: Rei[] = [
     caption: 'テレビとテレビ台を、掛川市から茨城県のお宅まで運び、お部屋に置くところまでお受けしました。遠くへの運搬もご相談ください。',
     mae: { src: '/jisseki/unpan-mae.jpg', alt: '運ぶ前。掛川市のお部屋に置かれたテレビとテレビ台', label: '運ぶ前' },
     ato: { src: '/jisseki/unpan-ato.jpg', alt: '運んだ先。茨城県のお宅の和室に置いたテレビとテレビ台', label: '運んだ先' },
-    link: '/blog/fuji-unpan-kaitori-guide/',
+    link: '/blog/hikkoshi-unpan/',
   },
   {
     shigoto: '家具の組み立て',

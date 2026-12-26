@@ -23,7 +23,7 @@ const Contact: React.FC = () => {
         <Kyara name="waving" className="shrink-0 self-end [--k:.24] sm:[--k:.36]" />
         </div>
 
-        <div className="mt-10 grid gap-4 sm:grid-cols-2">
+        <div className="mt-10 grid gap-4 sm:grid-cols-2" data-basho="toiawase">
           <a
             href="https://lin.ee/Bh5gFU6"
             className="group rounded border border-white/15 bg-white/5 p-7 transition-colors hover:border-white/35"

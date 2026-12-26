@@ -83,7 +83,7 @@
         var fail = function () { status = 'ng'; render(); };
         try { navigator.clipboard.writeText(t).then(done, fail); } catch (e) { fail(); }
       });
-      var line = el('a', 'akc-line', 'LINEで空き家調査を相談'); line.href = LINE; line.target = '_blank'; line.rel = 'noopener noreferrer';
+      var line = el('a', 'akc-line', 'LINEで空き家調査を相談'); line.href = LINE; line.target = '_blank'; line.rel = 'noopener noreferrer'; line.setAttribute('data-basho', 'dougu');
       btns.appendChild(copy); btns.appendChild(line); out.appendChild(btns);
       out.appendChild(el('p', 'akc-note', status === 'ng' ? 'コピーできない場合は、当てはまった項目をそのままLINEでお送りください。'
         : status === 'ok' ? 'LINEを開いて貼り付けてください。' : '結果はこの画面の中だけで使い、どこにも送りません。'));
