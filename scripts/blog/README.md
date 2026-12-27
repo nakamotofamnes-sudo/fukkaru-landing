@@ -22,6 +22,7 @@ Mac が眠っていても記事が出るように、ここに置いています�
 - **手で動かす回**（管制の「もう1本」・Actions の Run workflow）は、待たずに今までどおり出ます
 - **元の「毎回出す」に戻す**ときは、`.github/workflows/blog.yml` の `FUKKARU_BLOG_MATSU` を `'0'` にします（1行）
 - 試し：`tameshi/matsu.py`
+- 言葉の直しを足した・狭めたら、`tameshi/naoshi.py`（手で並べた文）に続けて `tameshi/kakeawase.py`（言葉を掛け合わせた約500文。2秒）も走らせる
 
 ## 狙いの書き方
 
