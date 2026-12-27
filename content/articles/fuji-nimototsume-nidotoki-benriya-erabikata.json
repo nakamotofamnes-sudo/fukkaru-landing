@@ -206,7 +206,7 @@
     },
     {
       "type": "p",
-      "text": "例えば、単身で数個のダンボール程度の荷造りであれば、短時間で完了しますが、ファミリー世帯で数日かけて行うような大量の荷造りや、複雑な形状の家具・家電の梱包となると、それなりの時間と人員（※代表が担当するため、人件費は固定ですが、作業時間が延びます）が必要になります。"
+      "text": "例えば、単身で数個のダンボール程度の荷造りであれば、短時間で完了しますが、ファミリー世帯で数日かけて行うような大量の荷造りや、複雑な形状の家具・家電の梱包となると、それなりの時間がかかります。"
     },
     {
       "type": "p",
@@ -261,7 +261,7 @@
     }
   ],
   "publishDate": "2026-10-19",
-  "updatedDate": "2026-10-19",
+  "updatedDate": "2026-12-27",
   "ogImage": "/blog/fuji-nimototsume-nidotoki-benriya-erabikata.jpg",
   "heroImage": "/blog/fuji-nimototsume-nidotoki-benriya-erabikata-bg.jpg"
 }
