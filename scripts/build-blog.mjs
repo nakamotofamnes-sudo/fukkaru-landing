@@ -221,7 +221,8 @@ function dekinaiWadai(t) {
 
 function blockText(b) {
   if (b.type === 'table') return [...(b.headers || []), ...(b.rows || []).flat()].join(' ');
-  if (b.type === 'ul' || b.type === 'ol') return (b.items || []).join(' ');
+  // 箇条書きは項目ごとに見る（空白でつなぐと「自分で管理できない」と「伐採した木の処分」が1つの文に見えて、剪定の記事にごみの相談枠が出ていた・2026-12-27）
+  if (b.type === 'ul' || b.type === 'ol') return (b.items || []).join('\n');
   if (b.type === 'p' || b.type === 'note') return b.text || '';
   return '';
 }

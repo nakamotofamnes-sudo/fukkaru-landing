@@ -1806,7 +1806,9 @@ def ichiran_naosu(blocks: list) -> tuple[list, int]:
     return out, n
 
 
-_KAJO_KO = re.compile(r"^\s*(?:[\*\-・●○]|\d+[\.．])\s+(.+)$")
+# 「・」は、すぐ後ろに空きが無くても入れ子とみる（「○○市」「○月」があるので、ほかの印は空きが要るまま）（2026-12-25 の静岡市の砂利敷き：手順の3番と4番が「・LINEにて…」になっていた）
+_KAJO_KO = re.compile(r"^\s*(?:(?:[\*\-●○]|\d+[\.．])\s+|・\s*)(\S.*)$")
+_KAJO_FUDA = re.compile(r"^\*\*[^*]{1,20}\*\*\s*[:：]|^\*\*[^*]{1,20}[:：]\s*\*\*")      # 項目が、もう自分の見出しを持っている
 _KAJO_ATAMA = re.compile(r"^(?:\*\*(.+?)\*\*|(.+?))\s*[:：]\s*(?:\*\*)?$")
 
 
@@ -1855,9 +1857,11 @@ def kajo_naosu(b) -> int:
             isinstance(x, str) and ("\n" in x or _KAJO_KO.match(x)) for x in items):
         return 0
     atama, shin = "", []
+    tejun = b["type"] == "ol"               # 番号つきの手順。入れ子を別の番号にせず、その手順の文にまとめる
     for x in items:
         if not isinstance(x, str):
             shin.append(x)
+            atama = ""
             continue
         for gyou in x.split("\n"):
             s = gyou.strip()
@@ -1866,7 +1870,12 @@ def kajo_naosu(b) -> int:
             m = _KAJO_KO.match(gyou)
             if m:
                 naka = m.group(1).strip()
-                shin.append("**%s**：%s" % (atama, naka) if atama else naka)
+                if atama and tejun and shin and isinstance(shin[-1], str) and shin[-1].startswith("**%s**：" % atama):
+                    shin[-1] += ("" if re.search(r"[。！？]\**$", shin[-1]) else "。") + naka
+                elif atama and _KAJO_FUDA.match(naka):
+                    shin.append(naka)       # 「**傾斜:** …」のように自分の見出しがあれば、上の見出しは重ねない
+                else:
+                    shin.append("**%s**：%s" % (atama, naka) if atama else naka)
                 continue
             h = _KAJO_ATAMA.match(s)
             midashi = ((h.group(1) or h.group(2) or "") if h else "").strip("* ").strip()
@@ -1882,9 +1891,13 @@ def kajo_naosu(b) -> int:
 
 
 def _hoshi(s: str) -> str:
-    """対になっていない ** は全部外す。行頭に1つだけ残った * も外す（言葉は変えない）"""
+    """対になっていない ** は全部外す。行頭に1つだけ残った * も外す（言葉は変えない）
+
+    文の終わりの「。」のすぐ後ろに残った「?」も外す（2026-12-27、荷造りの記事の手順に「…行います。?」が出ていた）
+    """
     if s.count("**") % 2 == 1:
         s = s.replace("**", "")
+    s = re.sub(r"(?<=。)[ \t　]*[?？]+", "", s)
     return re.sub(r"^(\s*)\*(?!\*)\s*", r"\1", s)
 
 

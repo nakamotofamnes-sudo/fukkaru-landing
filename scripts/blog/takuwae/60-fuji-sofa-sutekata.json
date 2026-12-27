@@ -8,7 +8,8 @@
       "https://www.city.fuji.shizuoka.jp/kurashi/gomi/g_00765.html",
       "https://www.city.fuji.shizuoka.jp/1030150000/p000602.html",
       "https://www.city.fuji.shizuoka.jp/1030150000/p000600.html",
-      "https://www.city.fuji.shizuoka.jp/1030300000/p000598.html"
+      "https://www.city.fuji.shizuoka.jp/1030300000/p000598.html",
+      "https://www.city.fuji.shizuoka.jp/1020030000/p003148.html"
     ],
     "suuji": [
       "2人",
@@ -195,7 +196,7 @@
     },
     {
       "type": "p",
-      "text": "市のページには、持ち込みが難しいときに、有料で運搬を頼める組合の案内もあります。65歳以上だけの世帯などには「大型ごみの戸別収集」もあるので、当てはまりそうな方は市の窓口に聞いてみてください。"
+      "text": "市のページには、持ち込みが難しいときに、有料で運搬を頼める組合の案内もあります。高齢の方だけの世帯などで、ご家族の手が借りられないときは、市の「大型ごみの戸別収集」が使えることがあります。年齢などの条件は、市の高齢者支援課（0545-55-2741）で確かめられます。"
     },
     {
       "type": "h2",
@@ -211,7 +212,7 @@
         },
         {
           "q": "便利屋の車で、クリーンセンターへ持ち込んでもらえますか？",
-          "a": "できません。家庭のごみは、出したご本人が、自家用車かレンタカーで持ち込むのが市の決まりです。ごみとして手放すソファは、一般廃棄物の許可を持つ回収業者と一緒に片付けます。"
+          "a": "できません。市は、原則として、ごみを出したご本人が、自家用車かレンタカーで持ち込むように案内しています。ごみとして手放すソファは、一般廃棄物の許可を持つ回収業者と一緒に片付けます。"
         },
         {
           "q": "新しいソファが届く日に合わせられますか？",
@@ -222,7 +223,7 @@
     {
       "type": "note",
       "title": "確かめた出どころ",
-      "text": "富士市「[ソファー](https://www.city.fuji.shizuoka.jp/kurashi/gomi/g_00503.html)」「[座椅子](https://www.city.fuji.shizuoka.jp/kurashi/gomi/g_00332.html)」「[ビーズクッション](https://www.city.fuji.shizuoka.jp/kurashi/gomi/g_00765.html)」「[不燃・粗大・危険ごみの出し方](https://www.city.fuji.shizuoka.jp/1030150000/p000602.html)」「[燃えるごみの出し方](https://www.city.fuji.shizuoka.jp/1030150000/p000600.html)」「[新環境クリーンセンターへの持込み](https://www.city.fuji.shizuoka.jp/1030300000/p000598.html)」（2026年12月27日に確認）。決まりは変わることがあるので、出す前に市のページで確かめてください。"
+      "text": "富士市「[ソファー](https://www.city.fuji.shizuoka.jp/kurashi/gomi/g_00503.html)」「[座椅子](https://www.city.fuji.shizuoka.jp/kurashi/gomi/g_00332.html)」「[ビーズクッション](https://www.city.fuji.shizuoka.jp/kurashi/gomi/g_00765.html)」「[不燃・粗大・危険ごみの出し方](https://www.city.fuji.shizuoka.jp/1030150000/p000602.html)」「[燃えるごみの出し方](https://www.city.fuji.shizuoka.jp/1030150000/p000600.html)」「[新環境クリーンセンターへの持込み](https://www.city.fuji.shizuoka.jp/1030300000/p000598.html)」「[高齢者大型ごみの戸別収集](https://www.city.fuji.shizuoka.jp/1020030000/p003148.html)」（2026年12月27日に確認）。決まりは変わることがあるので、出す前に市のページで確かめてください。"
     },
     {
       "type": "cta",
