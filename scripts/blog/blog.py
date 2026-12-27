@@ -203,6 +203,7 @@ FACTS = """
   ・受付：祝日を含む月〜土。平日 8:30〜12:00・13:00〜16:00／土曜は 8:30〜11:00（午後は不可）
         日曜と12/29〜1/3は休み
   ・**前日までの予約が必要。**運転免許証などの身分証明書を提示する
+    （リサイクルできる剪定枝だけを持ち込むときは、予約は要らず、事前の電話連絡がいる。0545-35-0081。2026-12-27 に読み直した）
   ※ 市の公式ページにこうあります：「事業系一般廃棄物を排出する**事業者の責任において、
     新環境クリーンセンターに自ら搬入するか**、許可を有する収集運搬業者に処理を委託してください」
   → **数字は変わることがあります。**記事に書くときは「2026年9月時点」と添える。
@@ -268,6 +269,8 @@ FACTS = """
 【運搬（軽貨物）】お見積りにご納得いただければ、内容や距離を問わずお運びできる。
   運ぶ車は「**トラック**」と書く（「トラック1台に載る量」など。2026-12-11 中元さん。理由はこちらの読みで、
   「軽トラック」だと運べる物が小さく読めるため）。草・枝の持ち込みの単位「軽トラック1車」だけは、そのまま。
+  **運ぶ仕事の額は2つ。「家具・家電を1点から運ぶ＝8,000円〜」と「お部屋の荷物をまとめて運ぶ軽引越し（単身の引越しなど）＝15,000円〜」。**
+  説明文でも表でも、どちらの額かが分かるように、仕事の名前と額を1つずつ組にして書く。
   **「トラック1台分で◯円」と、台数で金額を書かない**（書いてよいのは、作業ごとの料金表の額だけ。草・枝の「軽トラック1車 8,000円〜」は料金表の額）。
   **老人ホーム・施設への引っ越しは、軽引越しと同じ 15,000円〜**（2026-12-23 の記事と同じ。8,000円〜 は、家具・家電を1点から運ぶ額なので、
   施設の引っ越しの料金として書かない）。運ぶのは荷物だけ。ご本人の送迎・付き添いは受けていない（書かない）。
@@ -797,11 +800,107 @@ def nerai_kaburi_yokeru(done: list[dict]) -> tuple:
 # **待つのは定時の回だけ。**手で動かした回・管制の「ブログをもう1本」・狙いや記事を指定した回は、今までどおり通る。
 # 元の「1日2本＋書き直し1本」に戻すときは、blog.yml の FUKKARU_BLOG_MATSU を '0' にする（1行）。
 MATSU = (os.environ.get("FUKKARU_BLOG_MATSU") or "0").strip() == "1"
-MATSU_SHINKI = 7          # 新しい記事が出てから、この日数がたつまで、次の新しい記事を出さない（人が書いた記事も数える）
+MATSU_SHINKI = 7          # 検索の数字で選んだ狙いは、新しい記事が出てから、この日数がたつまで書かない（人が書いた記事も数える）
 MATSU_NAOSHI = 7          # 書き直しを出してから、この日数がたつまで、次の書き直しをしない
 MATSU_MIDOKU = 10         # Google がまだ読んでいない書き直しが、この本数以上あるあいだは、書き直しを足さない
 MATSU_KOTOBA = 5          # 新しく書くのは、狙いの検索語の表示が直近90日でこの回数以上あるとき（頭に ◎ のある狙いは別）
 MATSU_KOTOBA_HI = 90
+
+
+# ── 書きためた記事（2026-12-27〜。中元さん「記事を増やしてキーワードを増やした方がいいのもある」） ──
+#
+# 測ったこと（2026-12-27・サーチコンソール 8/29〜12/25）：
+#   ・検索で出た言葉の数は、28日ごとに 90 → 173 → 175 → 273（記事は 69 → 127 → 184 → 238本）。**記事を増やすと、言葉は増える**
+#     （サイトが育った分も混ざっている。クリックは 16 → 17 → 52 → 12 で、増えたとは言えない）
+#   ・1本が28日で連れてくる「初めての言葉」は、初めての話題で平均1.5、同じ狙いの2本目からは平均0.7（8割は0）
+#   ・型では「ごみ・家電の出し方」が1本 7.0 でいちばん多い。「仕事×市」だけの記事は 1.1
+# だから、増やすのは**新しい話題だけ**。市やお店のページを原文で確かめて先に書いておき、定時の回が1本ずつ、**文を変えずに**出す。
+# AIに書かせないのは、市の決まり（日・大きさ・手数料）で作り話が混ざるため（10/9 から何度も直した）。
+#
+# 置き場：scripts/blog/takuwae/<番号>-<住所>.json（番号の小さい順に出す。出したファイルは、その回のコミットで消える）
+# 形：記事の JSON ＋ "_takuwae"（shirabeta＝調べた日／dedokoro＝出どころ／suuji＝通してよい数／e＝絵の題材）
+# 足したら、必ず tameshi/takuwae.py を走らせる（弁を通るか・出どころがあるか・リンクの相手があるか）
+TAKUWAE = REPO / "scripts" / "blog" / "takuwae"
+# 前の新しい記事から、この日数があけば出す（◎ の狙いも同じ）。設定に「3日」と書いても止まらない。0 は 1 にする（同じ日の10時と16時に2本出さない）
+TAKUWAE_AIDA = max(1, int(re.sub(r"\D", "", os.environ.get("FUKKARU_TAKUWAE_AIDA") or "") or 3))
+TAKUWAE_KIGEN = 90        # 調べた日から、この日数を過ぎたら出さない（市の日にちや手数料は変わる。とくに4月）
+TAKUWAE_SUKUNAI = 3       # 残りがこの本数以下になったら、★ で知らせる
+DEDOKORO_DAI = "確かめた出どころ"      # 書きためた記事の、終わりの注記の題。13時の書き直しは、この注記のある記事を選ばない
+_BLOG_LINK = re.compile(r"\[([^\[\]]+)\]\((/blog/[^()\s]*)\)")
+
+
+def takuwae_ichiran() -> list[tuple[Path, dict]]:
+    """書きためた記事を、出す順（ファイル名の順）に返す。読めないファイルは知らせて飛ばす（1本の書きまちがいで、その回を止めない）"""
+    out = []
+    for f in sorted(TAKUWAE.glob("*.json")):
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+            if not isinstance(d, dict) or not isinstance(d.get("_takuwae"), dict):
+                raise ValueError("_takuwae の欄がありません")
+            out.append((f, d))
+        except (OSError, ValueError) as e:
+            log("  ★ 書きためた記事が読めません：%s（%s）" % (f.name, str(e)[:80]))
+    return out
+
+
+def blog_michi() -> set[str]:
+    """いまサイトにある、/blog/ の下のページの住所（記事・柱とまとめ・一覧）"""
+    michi = {"/blog/", "/blog/service/"} | {"/blog/%s/" % f.stem for f in ARTICLES.glob("*.json")}
+    for f in (REPO / "content" / "pillar").glob("*.json"):
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+            michi.add("/%s/%s/" % (d.get("basePath") or "blog", d.get("slug")))
+        except (OSError, ValueError, AttributeError):
+            pass
+    return michi
+
+
+def takuwae_kiji(moto: dict, michi: set[str] | None = None) -> dict:
+    """書きためたファイルから、出す記事を作る。文は変えない。
+    変えるのは1つだけ：まだ公開していないページへのリンクは、文字だけにする（書きためた記事どうしのリンクが、出す順で切れないように）"""
+    michi = blog_michi() if michi is None else michi
+
+    def kae(x):
+        if isinstance(x, str):
+            return _BLOG_LINK.sub(lambda m: m.group(0) if m.group(2).split("#")[0] in michi else m.group(1), x)
+        if isinstance(x, list):
+            return [kae(y) for y in x]
+        if isinstance(x, dict):
+            return {k: kae(v) for k, v in x.items()}
+        return x
+    return {k: kae(v) for k, v in moto.items() if k != "_takuwae"}
+
+
+def takuwae_tsugi(done: list[dict], ichiran: list[tuple[Path, dict]]) -> tuple[tuple[Path, dict] | None, list[str]]:
+    """次に出す1本と、出せなかったものの理由。
+    出す前に、新しい記事と同じ弁（check）を全部かける。通してよい数は、その記事に書いてあるものだけ"""
+    dame = []
+    for f, d in ichiran:
+        t = d["_takuwae"]
+        hi = _hi(t.get("shirabeta"))
+        if not hi:
+            riyuu = "調べた日がありません"
+        elif (date.today() - hi).days > TAKUWAE_KIGEN:
+            riyuu = "調べてから%d日を過ぎました。公式ページを見直して、調べた日を書き直してください" % TAKUWAE_KIGEN
+        else:
+            riyuu = " / ".join(check(takuwae_kiji(d), done, ATTEMPTS, ATTEMPTS, yurusu=t.get("suuji") or [])[:2])
+        if not riyuu:
+            return (f, d), dame
+        dame.append("%s（%s）" % (d.get("slug") or f.name, riyuu))
+    return None, dame
+
+
+def takuwae_setsumei(moto: dict) -> str:
+    """書きためた記事のPRの説明（出どころを残す）"""
+    t = moto["_takuwae"]
+    return ("書きためておいた記事です。**文はそのまま、自動でマージして公開します。**\n\n"
+            "- 調べた日：%s\n- 書き方：%s\n- 出どころ：\n%s\n"
+            % (t.get("shirabeta"), t.get("riyuu") or "人が書いた", "\n".join("  - %s" % u for u in t.get("dedokoro") or [])))
+
+
+def dedokoro_kiji(a: dict) -> bool:
+    """市やお店のページを原文で確かめて、人が書いた記事か（終わりの注記「確かめた出どころ」で見分ける）"""
+    return any(isinstance(b, dict) and b.get("type") == "note" and b.get("title") == DEDOKORO_DAI for b in a.get("blocks") or [])
 
 
 TORENAI = "検索の数字が取れません"     # この言葉で始まる理由は「条件がそろわない」ではなく「数字を取りに行けなかった」。Mac の見張りも、この言葉で見分ける
@@ -882,31 +981,45 @@ def kensaku_kotoba_zenbu(hi: int = MATSU_KOTOBA_HI) -> list | None:
 
 
 def shinki_erabu(done: list[dict]) -> tuple:
-    """定時の回で、新しい記事を書いてよいかを決める。
-    返すもの：("kaku", サービス, 地域)＝書く／("matsu", 理由)＝待つ"""
+    """定時の回で、新しい記事を出してよいかを決める。
+    返すもの：("kaku", サービス, 地域)＝AIで書く／("takuwae", (ファイル, 中身), 残りの本数)＝書きためた記事を出す／("matsu", 理由)＝待つ
+    選ぶ順：中元さんの印（◎）の狙い → 書きためた記事 → 実際に検索されている狙い。
+    前の2つは、前の新しい記事から TAKUWAE_AIDA 日（3日）。最後の1つは MATSU_SHINKI 日（7日）あける"""
     global NERAI_GO
-    # ① この7日に、新しい記事が出ていないか
+    # ① 前の新しい記事から、日があいたか
     saikin = sorted(((_hi(a.get("publishDate")), str(a.get("title", ""))) for a in done if _hi(a.get("publishDate"))),
                     reverse=True)
-    if saikin and (date.today() - saikin[0][0]).days < MATSU_SHINKI:
-        return ("matsu", "新しい記事が%s出ています（%s）。出てから%d日あけます"
-                % (_nannichi(saikin[0][0]), saikin[0][1][:40], MATSU_SHINKI))
-    # ② まだ記事の無い狙いがあるか
+    aida = (date.today() - saikin[0][0]).days if saikin else 9999
+    mae = "新しい記事が%s出ています（%s）" % (_nannichi(saikin[0][0]), saikin[0][1][:40]) if saikin else ""
+    tame = takuwae_ichiran()
+    if aida < min(TAKUWAE_AIDA, MATSU_SHINKI):
+        return ("matsu", "%s。出てから%d日あけます。書きためた記事は残り%d本" % (mae, TAKUWAE_AIDA, len(tame)))
+    # ② 中元さんの印（◎）のある狙いで、まだ記事の無いもの
     kiroku = nerai_kiji_yomu()
     nashi = [t for t in read_targets() if not nerai_aru_kiji(t[0], t[1], done, kiroku)]
-    if not nashi:
-        return ("matsu", "新しく書ける狙いがありません（狙い.txt の行は、どれももう記事があります）")
-    # ③ 中元さんの印（◎）があるか、実際に検索されている言葉か
     shirushi = nerai_shirushi()
     erabu = [t for t in nashi if (t[0], t[1]) in shirushi]
     if not erabu:
+        # ③ 書きためた記事
+        tsugi, dame = takuwae_tsugi(done, tame)
+        for x in dame:
+            log("  ★ 書きためた記事を飛ばしました：%s" % x)
+        if tsugi:
+            return ("takuwae", tsugi, len(tame) - 1)
+        tame_bun = ("書きためた記事は%d本ありますが、出せません：%s" % (len(dame), "、".join(dame)[:160]) if dame
+                    else "書きためた記事は残り0本")
+        # ④ 実際に検索されている狙い
+        if aida < MATSU_SHINKI:
+            return ("matsu", "%s。検索の数字で選ぶ狙いは、出てから%d日あけます。%s" % (mae, MATSU_SHINKI, tame_bun))
+        if not nashi:
+            return ("matsu", "新しく書ける狙いがありません（狙い.txt の行は、どれももう記事があります）。%s" % tame_bun)
         rows = kensaku_kotoba_zenbu()
         if not rows:                          # 0件も、取れていないのと同じ（90日で500近い言葉が出ているサイトなので）
             return ("matsu", TORENAI + "（%s）。新しい記事を書いてよいか、決められません" % ("答えが0件" if rows == [] else "理由は1つ上の行"))
         kazu = sorted(((nerai_hyouji(t, rows), -i, t) for i, t in enumerate(nashi)), reverse=True)
         if kazu[0][0] < MATSU_KOTOBA:
-            return ("matsu", "まだ記事の無い狙いは%d行ありますが、どれも検索の表示が直近%d日で%d回に届きません（いちばん多くて%d回）"
-                    % (len(nashi), MATSU_KOTOBA_HI, MATSU_KOTOBA, kazu[0][0]))
+            return ("matsu", "まだ記事の無い狙いは%d行ありますが、どれも検索の表示が直近%d日で%d回に届きません（いちばん多くて%d回）。%s"
+                    % (len(nashi), MATSU_KOTOBA_HI, MATSU_KOTOBA, kazu[0][0], tame_bun))
         erabu = [kazu[0][2]]
         log("  ・狙い「%s × %s」は、直近%d日の検索で%d回表示されています"
             % (erabu[0][0], erabu[0][1], MATSU_KOTOBA_HI, kazu[0][0]))
@@ -3181,6 +3294,26 @@ _GAKU_FUYOU_KAGU = re.compile(r"不用品(?:や|・|と|、)(?:家具・?家電|
 _GAKU_HYOU: dict = {}
 
 
+# 「単身引越しや、家具・家電の運搬は、15,000円〜承ります」（2026-12-27、GPT の指摘。公開中の13本で、単発の運搬と引越しの額が混ざっていた）。
+# 15,000円〜 は部屋の荷物をまとめて運ぶ額、8,000円〜 は1点から運ぶ額なので、2つに分けて書く。「と」でつないだ文は、一緒に頼む話のことがあるので触らない
+_GAKU_HIKKOSHI_KAGU = re.compile(
+    r"(?P<hiki>(?:軽|単身の?|お)?引っ?越し)(?:や、?|・|、)(?:単発の)?(?:家具・?家電|家具や家電|家具|家電|お?荷物|家財)(?:といった家財)?の?(?:運搬|配送|輸送)"
+    r"(?:の料金)?(?:は、?|を、?|も、?)(?P<dare>フッ軽(?:合同会社)?が、?)?(?:(?:料金|費用)の?目安(?:は、?)?)?" + _GAKU_EN + r"円(?:〜|～|から)(?:で、?)?(?=お受け|承|対応|お引き受け|です|となり|となって)")
+# 表の「軽引越し（家具・家電の運搬）　15,000円〜」も、1点から運ぶ額と取りちがえるので、名前を分かる形にする
+_GAKU_HIKKOSHI_KAKKO = re.compile(r"(\**(?:軽|単身の?)引っ?越し)（[^（）]*(?:家具|家電|1点|単品)[^（）]*）(\**)")
+
+
+def _gaku_hikkoshi_wakeru(hikkoshi: str, kagu: str):
+    def f(m):
+        mae = m.string[:m.start()].split("円")[-1]
+        if m.group("g") not in (hikkoshi, kagu) or not _GAKU_MAE_YOI.fullmatch(mae):
+            return m.group(0)
+        dare = (m.group("dare") or "").rstrip("、")
+        tsunagi = "" if re.match("です|とな", m.string[m.end():]) else ("で、" + dare if dare else "で")
+        return "%sは%s円〜、家具・家電1点からの運搬は%s円〜%s" % (m.group("hiki"), hikkoshi, kagu, tsunagi)
+    return f
+
+
 def _gaku_hyou() -> dict:
     """料金表の「題 → 額」。読めなければ空（＝何も直さない）。"""
     if not _GAKU_HYOU:
@@ -3219,6 +3352,8 @@ def gaku_naosu(s: str) -> str:
             if fuyou and kagu:
                 b = _GAKU_FUYOU_KAGU.sub(lambda m: m.group(0) if m.group("g") != fuyou else "不用品の運搬は%s円〜、家具・家電の運搬は%s円〜%s" % (
                     fuyou, kagu, "" if re.match("です|とな", m.string[m.end():]) else "で"), b)
+            if hyou.get("軽引越し") and kagu:
+                b = _GAKU_HIKKOSHI_KAGU.sub(_gaku_hikkoshi_wakeru(hyou["軽引越し"], kagu), b)
             mono = hyou.get("物置の設置・解体")
             b = _GAKU_NARABI.sub(lambda m: "" if m.group("g") == mono else m.group(0), b)
             for dai, pat, _ in _GAKU_RE:
@@ -3240,6 +3375,10 @@ def gaku_hyou_naosu(blocks: list) -> tuple[list, int]:
         for r in b["rows"]:
             if not (isinstance(r, list) and len(r) > 1 and isinstance(r[0], str)) or _GAKU_HOKA.search(r[0]):
                 continue
+            x = _GAKU_HIKKOSHI_KAKKO.fullmatch(r[0].strip())
+            if x and hyou.get("軽引越し") and any(isinstance(y, str) and re.fullmatch(r"\s*(?:\*\*)?約?%s円(?:〜|～|から)?(?:\*\*)?\s*" % hyou["軽引越し"], y) for y in r[1:]):
+                r[0] = "%s（お部屋の荷物をまとめて）%s" % x.groups()
+                n += 1
             g = next((hyou[dai] for dai, _, retsu in _GAKU_RE if dai in hyou and retsu.fullmatch(r[0])), None)
             if _GAKU_NAKA_DAME.search(r[0]):
                 continue
@@ -4834,12 +4973,13 @@ def gaikokugo(art: dict) -> list[str]:
 
 
 def check(art: dict, done: list[dict], attempt: int = 1, last: int = 1,
-          kakinaoshi: bool = False) -> list[str]:
+          kakinaoshi: bool = False, yurusu: list | tuple = ()) -> list[str]:
     """出せる形になっているか調べる。戻り値は問題点の一覧（空なら合格）。
 
     kakinaoshi … 公開済みの記事の書き直し（2026-10-18）。住所と題名は元のままなので、
     「同じ名前のファイルがある」「題名の型が既存とかぶる」だけは見ない（done には自分を入れずに渡す）。
     ほかの弁は、新しい記事と同じに全部かける。
+    yurusu … 書きためた記事で、市のページなどを原文で確かめた数（"1,240円" など）。**その記事に書いてある数だけ**を通す
     """
     ng = []
     for k in ("slug", "title", "metaDescription", "keywords", "category", "blocks"):
@@ -5017,7 +5157,7 @@ def check(art: dict, done: list[dict], attempt: int = 1, last: int = 1,
     # この弁が止めたいのは「施工実績500件」「満足度98%」のような**盛った実績**です。
     # **1は、盛れません。**その日の16時の記事は「1台」ひとつで4回とも落ち、
     # **1本も出ませんでした。**円と割は通しません（金額と値引き率になるため）。
-    allowed = set(KNOWN_NUMBERS) | set(FUJI_CITY_FEES) | site_prices()
+    allowed = set(KNOWN_NUMBERS) | set(FUJI_CITY_FEES) | site_prices() | {str(x).replace(" ", "") for x in yurusu}
     found = {m.group(0) for m in NUM.finditer(json.dumps(art, ensure_ascii=False))}
     hits = sorted(h for h in found
                   if h.replace(" ", "") not in allowed
@@ -5891,6 +6031,8 @@ def kakinaoshi_kouho(done: list[dict], kiroku: dict[str, str], pr_kiji: set[str]
             continue
         if {b.get("type") for b in a.get("blocks") or [] if isinstance(b, dict)} & _KAKINAOSHI_TE:
             continue
+        if dedokoro_kiji(a):                  # 市のページを原文で確かめて書いた記事。AIが直すと、日や大きさの作り話が混ざる
+            continue
         k, p = _hi(kiroku.get(s)), _hi(a.get("publishDate"))
         if k and (kyou - k).days < KAKINAOSHI_AIDA:
             continue
@@ -6479,23 +6621,38 @@ def main() -> int:
             return 1
 
     done = existing()
+    kakitame = None                           # 書きためた記事を出す回だけ、（ファイル, 中身）
     if (os.environ.get("FUKKARU_BLOG_TARGET") or "").strip():
         service, area = pick_target(done)     # 手で狙いを指定したときは、そのまま新しく書く
     elif MATSU:
         kime = shinki_erabu(done)             # 定時の回：条件がそろった回だけ書く（2026-12-27〜）
         if kime[0] == "matsu":
             return matsu(kime[1])
-        service, area = kime[1], kime[2]
+        if kime[0] == "takuwae":
+            kakitame, service, area = kime[1], "", ""
+        else:
+            service, area = kime[1], kime[2]
     else:
         kime = nerai_kaburi_yokeru(done)
         if kime[0] == "owari":
             return kime[1]
         service, area = kime[1], kime[2]
-    log("▶ 記事を1本書きます（既存 %d本／狙い：%s × %s）" % (len(done), service, area))
-
     art = None
+    if kakitame:
+        art = takuwae_kiji(kakitame[1])       # もう書いてあり、弁も通っている。**文は変えない**（seikei も通さない）
+        log("▶ 書きためた記事を1本出します（既存 %d本／調べた日 %s）：%s"
+            % (len(done), kakitame[1]["_takuwae"].get("shirabeta"), art["title"]))
+        nokori = "書きためた記事は残り%d本" % kime[2]
+        log("  ・%s%s" % ("★ " if kime[2] <= TAKUWAE_SUKUNAI else "", nokori))
+        if kime[2] <= TAKUWAE_SUKUNAI and os.environ.get("GITHUB_ACTIONS") == "true":
+            print("::notice title=書きためた記事の残り::%s。新しい話題を足すときは scripts/blog/README.md" % nokori)
+    else:
+        log("▶ 記事を1本書きます（既存 %d本／狙い：%s × %s）" % (len(done), service, area))
+
     last_ng: list[str] | None = None
     for attempt in range(1, ATTEMPTS + 1):
+        if kakitame:
+            break                             # AIは呼ばない
         try:
             art = extract_json(gen_text(build_prompt(done, service, area, last_ng)))
         except Exception as e:
@@ -6550,7 +6707,7 @@ def main() -> int:
         himg = REPO / "public" / "blog" / ("%s.jpg" % slug)
         bg = Path("/tmp/fukkaru-hero-bg.jpg")
         got_bg = hero.gen_background(
-            "%s %s" % (art.get("category", ""), service), bg)
+            (kakitame and kakitame[1]["_takuwae"].get("e")) or "%s %s" % (art.get("category", ""), service), bg)
         hero.make_hero(himg, art["title"], art.get("category", ""),
                        bg if got_bg else None)
         # 題つきの1枚はSNS用（og:image）、題なしの1枚は記事ページの見出しの背景用。
@@ -6563,7 +6720,7 @@ def main() -> int:
     except Exception as e:
         log("  ・トップ画像は作れませんでした（記事はそのまま出します）: %s" % e)
     dest = ARTICLES / ("%s.json" % art["slug"])
-    n = drop_stray_license_note(art)
+    n = 0 if kakitame else drop_stray_license_note(art)
     if n:
         log("  ・この仕事に関係のない、ごみの許可の断り書きを%d個外しました" % n)
     dest.write_text(json.dumps(art, ensure_ascii=False, indent=2) + "\n",
@@ -6571,7 +6728,9 @@ def main() -> int:
     log("  ・書きました：%s（%s）" % (dest.name, art["title"]))
     if not MATSU:
         advance_target()      # 書けたので、狙いを次へ（待つ決まりの回は、位置ではなく条件で選ぶので動かさない）
-    if MODE != "dry":
+    if MODE != "dry" and kakitame:
+        kakitame[0].unlink()                          # 出したので、書きためから外す（記事と同じコミットに入る）
+    elif MODE != "dry":
         nerai_kiji_tasu(service, area, art["slug"])   # この狙いはもう記事がある、と残す（次の周は書き直しに回る）
 
     if MODE == "dry":
@@ -6605,6 +6764,8 @@ def main() -> int:
         # 前に失敗して置き去りになった記事があれば、これも一緒に拾う
         git("add", "content/articles")
         git("add", "public/blog")
+        if kakitame:
+            git("add", "-A", str(kakitame[0].relative_to(REPO)))      # 書きためから外したこと
         # 狙いの位置がリポジトリの中にあるなら（GitHub Actions で走るとき）、
         # 記事と一緒に残す。そうしないと毎回1番目に戻ってしまう
         for extra in (CURSOR, LOGF, NERAI_KIJI):
@@ -6629,7 +6790,7 @@ def main() -> int:
             git("push", "-u", "--force-with-lease", "origin", branch)
         else:
             git("push", "-u", "origin", branch)
-        url, created, num = open_pr(branch, art)
+        url, created, num = open_pr(branch, art, body=takuwae_setsumei(kakitame[1]) if kakitame else None)
         git("checkout", "main")          # 作業ツリーを元に戻しておく
         log("✓ %s：%s" % ("PRを作りました" if created else "既存のPRに積みました", url))
         if not AUTOMERGE:
