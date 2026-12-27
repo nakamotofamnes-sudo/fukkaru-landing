@@ -34,6 +34,7 @@ import unicodedata
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -82,6 +83,7 @@ SERVICES = [
     "家具解体", "物置移設", "引越しの手伝い", "不用品の運搬",
 ]
 AREAS = ["富士市", "富士宮市", "沼津市", "静岡市", "三島市", "御殿場市", "裾野市", "清水町"]
+CHIMEI = AREAS + ["熱海市", "伊東市", "伊豆市", "伊豆の国市", "函南町", "長泉町", "小山町"]     # 検索の言葉に出てくる市・町（数えるときに見る）
 MIN_BODY = 1500          # これより短い記事は検索で戦えないので作り直す
 ATTEMPTS = 4             # 書き直しは4回まで。最後の1回はタイトルの型の弁を見送る
 
@@ -802,14 +804,20 @@ MATSU_KOTOBA = 5          # 新しく書くのは、狙いの検索語の表示�
 MATSU_KOTOBA_HI = 90
 
 
+TORENAI = "検索の数字が取れません"     # この言葉で始まる理由は「条件がそろわない」ではなく「数字を取りに行けなかった」。Mac の見張りも、この言葉で見分ける
+
+
 def matsu(riyuu: str) -> int:
     """何も変えずに、正常に終わる。理由は記録と、GitHub の知らせ（notice）に残す。
     記録（_ログ.txt）は記事と一緒にしかコミットしないので、待つ回の理由は本番のファイルには残らない。
     Mac の見張り（~/.fukkaru/kiji_unten.py）は、この知らせを読んで「止まった」と「待った」を見分ける。
-    **題の「待つ回」は、見張りの側と同じ言葉**（変えるときは両方）"""
-    log("・この回は待ちます：%s" % riyuu)
+    **題の「待つ回」「数字が取れない回」は、見張りの側と同じ言葉**（変えるときは両方）。
+    数字が取れなかった回（TORENAI で始まる理由）は、待った回と分けて、警告で残す。
+    同じ「待つ回」にすると、鍵が切れて何週間も取れていなくても、条件待ちに見える（2026-12-27、GPT の指摘）"""
+    torenai = riyuu.startswith(TORENAI)
+    log(("★ %s" if torenai else "・この回は待ちます：%s") % riyuu)
     if os.environ.get("GITHUB_ACTIONS") == "true":
-        print("::notice title=待つ回::%s" % re.sub(r"\s+", " ", riyuu))
+        print("::%s::%s" % ("warning title=数字が取れない回" if torenai else "notice title=待つ回", re.sub(r"\s+", " ", riyuu)))
     return 0
 
 
@@ -818,17 +826,45 @@ def _nannichi(d: date) -> str:
     return "今日" if n <= 0 else ("きのう" if n == 1 else "%d日前に" % n)
 
 
-def _kotoba_wake(t: tuple) -> list[str]:
-    """狙いの検索語を、言葉に分ける（地名の「市・町・村」は外す。「沼津」とだけ打つ人もいるため）"""
-    go = t[2] if len(t) > 2 else "%s %s" % (_nerai_kata(t[0]), t[1])
-    return [re.sub(r"(?<=.)[市町村]$", "", w) for w in re.split(r"[\s　・]+", go) if w]
+def chimei_aru(basho: str, q: str, kotoba: list | tuple = ()) -> bool:
+    """検索の言葉 q が、その市・町の話か。
+    **名前ぜんたい（富士市）があるか、「市」だけを略した形（富士 草刈り・富士の便利屋）のときだけ、その市と数える。**
+    前は「市」を外した「富士」が入っていれば数えていたので、富士宮市・富士見市・富士吉田市の検索まで富士市に入っていた
+    （2026-12-27、GPT の指摘。実際の90日でも「ゴミ屋敷 片付け 富士見市」が富士市に4回数えられていた）。
+    よその市の名前を並べて除くと、いつか漏れる。**数えてよい形のほうを決める。**
+    kotoba＝いっしょに探している言葉（「富士草刈り」のように、空白なしで続く形を拾うため）"""
+    if basho in q:
+        return True
+    if not basho.endswith("市"):
+        return False            # 町・村は、略すと別の場所になる（清水＝静岡市清水区、小山＝栃木県小山市）
+    mijikai = basho[:-1]
+    for x in re.finditer(re.escape(mijikai), q):
+        mae, ato = q[:x.start()], q[x.end():]
+        if mae and not re.search(r"[\s　県]$", mae):
+            continue            # 東富士・西伊豆
+        tsuzuki = re.sub(r"^[のでに]", "", ato)
+        if ato and not re.match(r"[\s　]", ato) and not any(k and tsuzuki.startswith(k) for k in kotoba):
+            continue            # 富士宮・富士見・富士川町・伊豆の国・静岡県
+        if mijikai == "静岡" and any(c != basho and chimei_aru(c, q, kotoba) for c in CHIMEI):
+            continue            # 「静岡 富士 草刈り」の静岡は、県の名前
+        return True
+    return False
+
+
+def _kotoba_wake(t: tuple) -> tuple[list[str], list[str]]:
+    """狙いの検索語を、場所の名前と、ほかの言葉に分ける（「沼津」とだけ書いた狙いは「沼津市」と見る）"""
+    go = [w for w in re.split(r"[\s　・]+", t[2] if len(t) > 2 else "%s %s" % (_nerai_kata(t[0]), t[1])) if w]
+    basho = [t[1] if w == t[1][:-1] else w for w in go if w == t[1][:-1] or re.search(r".[市町村]$", w)]
+    return basho, [w for w in go if w != t[1][:-1] and not re.search(r".[市町村]$", w)]
 
 
 def nerai_hyouji(t: tuple, rows: list) -> int:
     """その狙いの言葉が全部入っている検索の、表示の回数の合計"""
-    w = _kotoba_wake(t)
+    basho, hoka = _kotoba_wake(t)
+    if not rows or not (basho or hoka):
+        return 0
     return sum(int(r.get("impressions", 0)) for r in rows
-               if w and all(x in r["keys"][0] for x in w)) if rows else 0
+               if all(x in r["keys"][0] for x in hoka) and all(chimei_aru(c, r["keys"][0], hoka) for c in basho))
 
 
 def kensaku_kotoba_zenbu(hi: int = MATSU_KOTOBA_HI) -> list | None:
@@ -865,8 +901,8 @@ def shinki_erabu(done: list[dict]) -> tuple:
     erabu = [t for t in nashi if (t[0], t[1]) in shirushi]
     if not erabu:
         rows = kensaku_kotoba_zenbu()
-        if rows is None:
-            return ("matsu", "検索の数字が取れないので、書いてよいか決められません")
+        if not rows:                          # 0件も、取れていないのと同じ（90日で500近い言葉が出ているサイトなので）
+            return ("matsu", TORENAI + "（%s）。新しい記事を書いてよいか、決められません" % ("答えが0件" if rows == [] else "理由は1つ上の行"))
         kazu = sorted(((nerai_hyouji(t, rows), -i, t) for i, t in enumerate(nashi)), reverse=True)
         if kazu[0][0] < MATSU_KOTOBA:
             return ("matsu", "まだ記事の無い狙いは%d行ありますが、どれも検索の表示が直近%d日で%d回に届きません（いちばん多くて%d回）"
@@ -5558,14 +5594,29 @@ def _gsc_token(d: dict, scope: str = "https://www.googleapis.com/auth/webmasters
         return json.loads(r.read().decode("utf-8"))["access_token"]
 
 
+def _google_kiku(req: urllib.request.Request) -> dict:
+    """Google に聞く。混んでいる・つながらないときは、少し待って2回まで聞き直す。鍵や書き方のまちがい（400番台）は、すぐあきらめる"""
+    for kai in (1, 2, 3):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except Exception as e:
+            code = getattr(e, "code", 0) or 0
+            if kai == 3 or (400 <= code < 500 and code != 429):
+                raise
+            time.sleep(KIKINAOSHI * kai)
+
+
+KIKINAOSHI = 6          # 聞き直すまでの秒数（1回目6秒・2回目12秒）
+
+
 def _gsc_query(tok: str, body: dict) -> list:
     url = ("https://searchconsole.googleapis.com/webmasters/v3/sites/%s/searchAnalytics/query"
            % urllib.parse.quote(SITE, safe=""))
     req = urllib.request.Request(url, data=json.dumps(body).encode(),
                                  headers={"Authorization": "Bearer " + tok,
                                           "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.loads(r.read().decode("utf-8")).get("rows", [])
+    return _google_kiku(req).get("rows", [])
 
 
 def kensaku_juni() -> dict | None:
@@ -5697,9 +5748,7 @@ def soudan_kiji(d: dict | None = None) -> set[str]:
     req = urllib.request.Request("https://analyticsdata.googleapis.com/v1beta/properties/%s:runReport" % GA_PROPERTY,
                                  data=json.dumps(body).encode(),
                                  headers={"Authorization": "Bearer " + tok, "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        rows = json.loads(r.read().decode("utf-8")).get("rows", [])
-    return {_michi(x["dimensionValues"][0]["value"]) for x in rows}
+    return {_michi(x["dimensionValues"][0]["value"]) for x in _google_kiku(req).get("rows", [])}
 
 
 GA_PROPERTY = "543340670"
@@ -5766,19 +5815,22 @@ def naoshi_matsu(done: list[dict], pr_kiji: set[str], juni: dict | None) -> tupl
         slug, hi = max(naoshi.items(), key=lambda x: x[1])
         if (date.today() - hi).days < MATSU_NAOSHI:
             return [], "書き直しが%s出ています（%s）。出てから%d日あけます" % (_nannichi(hi), slug, MATSU_NAOSHI)
-    if not juni:
-        return [], "検索の数字が取れないので、どれを直してよいか決められません（古い順には進みません）"
+    if not juni or not juni.get("page"):
+        return [], TORENAI + "（%s）。どれを直してよいか決められません（古い順には進みません）" % ("答えが0件" if juni else "理由は1つ上の行")
     try:
         midoku = kensaku_midoku(juni["tok"], naoshi)
     except Exception as e:
-        return [], "Google が最後に読んだ日を取れないので、決められません（%s）" % str(e)[:80]
+        return [], TORENAI + "（Google が最後に読んだ日。%s）。書き直しを足してよいか決められません" % str(e)[:80]
     if len(midoku) >= MATSU_MIDOKU:
         return [], ("Google がまだ読み直していない書き直しが%d本あります。%d本を切るまで、書き直しを足しません"
                     % (len(midoku), MATSU_MIDOKU))
     try:
-        mamoru = kensaku_click_zenkikan(juni["tok"]) | soudan_kiji()
+        click, soudan = kensaku_click_zenkikan(juni["tok"]), soudan_kiji()
+        if not click or not soudan:           # 空のまま進むと、守るはずの記事まで書き直してしまう
+            raise ValueError("クリックのあった記事 %d本・相談のあった記事 %d本" % (len(click), len(soudan)))
+        mamoru = click | soudan
     except Exception as e:
-        return [], "前にクリックや相談のあった記事を確かめられないので、決められません（%s）" % str(e)[:80]
+        return [], TORENAI + "（前にクリックや相談のあった記事。%s）。守る記事が分からないので、書き直しません" % str(e)[:80]
     nokori = [a for a in done if "/blog/%s/" % a.get("slug") not in mamoru]
     ni = [k for k in kakinaoshi_kouho(nokori, kiroku, pr_kiji, juni) if k["kubun"] == "②"]
     if not ni:

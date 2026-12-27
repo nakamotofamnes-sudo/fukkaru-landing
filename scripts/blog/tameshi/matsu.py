@@ -69,6 +69,23 @@ def rows(**k):
     return [{"keys": [q.replace("_", " ")], "impressions": n} for q, n in k.items()]
 
 
+# ── 市の名前（2026-12-27、GPT の指摘：富士宮市・富士見市・富士吉田市の検索が、富士市に数えられていた） ──
+junbi()
+GAI = ("外壁の高圧洗浄", "富士市", "外壁 高圧洗浄 富士市")
+for q, n in (("富士市 外壁 高圧洗浄", 5), ("富士宮市 外壁 高圧洗浄", 0), ("富士見市 外壁 高圧洗浄", 0), ("富士吉田市 外壁 高圧洗浄", 0),
+             ("富士 外壁 高圧洗浄", 5), ("外壁 高圧洗浄 富士", 5), ("富士の外壁 高圧洗浄", 5), ("富士外壁 高圧洗浄", 5), ("静岡県富士市 外壁 高圧洗浄", 5),
+             ("静岡 富士 外壁 高圧洗浄", 5), ("外壁高圧洗浄富士市", 5), ("富士宮 外壁 高圧洗浄", 0), ("外壁 高圧洗浄 富士見", 0), ("富士川町 外壁 高圧洗浄", 0),
+             ("東富士 外壁 高圧洗浄", 0), ("富士山 外壁 高圧洗浄", 0), ("富士河口湖町 外壁 高圧洗浄", 0), ("富士市 富士宮市 外壁 高圧洗浄", 5), ("富士市 外壁", 0)):
+    mite("富士市の狙い ← 「%s」は%d回" % (q, n), m.nerai_hyouji(GAI, [{"keys": [q], "impressions": 5}]), n)
+for t_, q, n in ((("草刈り", "静岡市", "静岡市 草刈り"), "静岡 草刈り", 5), (("草刈り", "静岡市", "静岡市 草刈り"), "静岡県 草刈り", 0),
+                 (("草刈り", "静岡市", "静岡市 草刈り"), "静岡 富士 草刈り", 0), (("草刈り", "静岡市", "静岡市 草刈り"), "静岡市清水区 草刈り", 5),
+                 (("草刈り", "清水町", "清水町 草刈り"), "清水区 草刈り", 0), (("草刈り", "清水町", "清水町 草刈り"), "清水 草刈り", 0),
+                 (("草刈り", "清水町", "清水町 草刈り"), "清水町 草刈り", 5), (("草刈り", "伊豆市", "伊豆市 草刈り"), "伊豆の国市 草刈り", 0),
+                 (("草刈り", "富士宮市", "富士宮市 草刈り"), "富士宮 草刈り", 5), (("草刈り", "富士宮市", "富士宮市 草刈り"), "富士市 草刈り", 0),
+                 (("草刈り", "沼津市", "沼津 草刈り"), "草刈り 沼津市", 5), (("草刈り", "沼津市", "沼津 草刈り"), "沼津 草刈り 業者", 5),
+                 (("老人ホームの入居の荷物", "富士市", "老人ホーム 入居 荷物"), "老人ホーム 入居 荷物 リスト", 5)):
+    mite("%sの狙い ← 「%s」は%d回" % (t_[1], q, n), m.nerai_hyouji(t_, [{"keys": [q], "impressions": 5}]), n)
+
 # ── 狙い.txt の印（◎） ──
 junbi()
 nerai("物置組立:富士市", "◎草刈り:沼津市:沼津 草刈り", "◎ 家具の移動 : 富士宮市", "#◎消した行:富士市")
@@ -95,7 +112,31 @@ mite("2つとも検索されていれば、多いほうを書く", m.shinki_erab
 junbi(kensaku_kotoba_zenbu=lambda hi=90: rows(**{"富士市_家具_移動": 50, "沼津市_家具": 50}))
 mite("地域や言葉が欠けた検索は、数えない", m.shinki_erabu(FURUI)[0:1], ("matsu",))
 junbi(kensaku_kotoba_zenbu=lambda hi=90: None)
-mite("検索の数字が取れない → 待つ（あて推量で書かない）", m.shinki_erabu(FURUI), ("matsu", "検索の数字が取れないので、書いてよいか決められません"))
+r = m.shinki_erabu(FURUI)
+mite("検索の数字が取れない → 書かない（あて推量で書かない）。理由は「取れません」で始まる", (r[0], r[1].startswith(m.TORENAI)), ("matsu", True))
+junbi(kensaku_kotoba_zenbu=lambda hi=90: [])
+r = m.shinki_erabu(FURUI)
+mite("答えが0件 → 「表示が0回」ではなく、取れなかったことにする", (r[0], r[1].startswith(m.TORENAI), "答えが0件" in r[1]), ("matsu", True, True))
+junbi(kensaku_kotoba_zenbu=lambda hi=90: rows(**{"富士市_便利屋": 5}))
+r = m.shinki_erabu(FURUI)
+mite("数字は取れていて、届かないだけ → 条件待ち（「取れません」と言わない）", (r[0], r[1].startswith(m.TORENAI)), ("matsu", False))
+
+
+def shirase(riyuu):
+    """GitHub で動いたときに出す知らせ（待った回と、数字が取れなかった回を分ける）"""
+    junbi()
+    os.environ["GITHUB_ACTIONS"] = "true"
+    try:
+        f = io.StringIO()
+        with contextlib.redirect_stdout(f):
+            m.matsu(riyuu)
+        return f.getvalue().split("::")[1]
+    finally:
+        os.environ.pop("GITHUB_ACTIONS", None)
+
+
+mite("待った回の知らせの題", shirase("新しい記事がきのう出ています"), "notice title=待つ回")
+mite("数字が取れなかった回は、警告にして、題も分ける", shirase(m.TORENAI + "（理由は1つ上の行）"), "warning title=数字が取れない回")
 
 yobareta = []
 nerai("物置組立:富士市", "外壁の高圧洗浄:富士市", "◎家具の移動:沼津市:家具 移動 沼津市")
@@ -110,6 +151,37 @@ mite("◎ が付いていても、もう記事がある狙いは書かない", m
 nerai("物置組立:富士市")
 junbi()
 mite("公開日の無い記事・記事が0本でも止まらない", (m.shinki_erabu([{"slug": "x", "title": "y", "blocks": []}])[0], m.shinki_erabu([])[0]), ("matsu", "matsu"))
+
+# ── Google への聞き直し ──
+def kiku(*kekka):
+    """1回目から順に、この結果が返ってくるとしたら、何回聞いて、どう終わるか"""
+    junbi(KIKINAOSHI=0)
+    kaisu = []
+
+    class Kotae:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return b'{"rows": [1]}'
+
+    def hiraku(req, timeout=60):
+        k = kekka[len(kaisu)]
+        kaisu.append(1)
+        if k == "ok":
+            return Kotae()
+        raise (m.urllib.error.HTTPError("u", k, "x", None, None) if isinstance(k, int) else OSError("つながらない"))
+    moto, m.urllib.request.urlopen = m.urllib.request.urlopen, hiraku
+    try:
+        return m._gsc_query("t", {}), len(kaisu)
+    except Exception as e:
+        return type(e).__name__, len(kaisu)
+    finally:
+        m.urllib.request.urlopen = moto
+
+
+mite("つながらない → 聞き直して取れる", kiku("no", "ok"), ([1], 2))
+mite("混んでいる（503・429）→ 2回まで聞き直す", kiku(503, 429, "ok"), ([1], 3))
+mite("3回とも駄目 → あきらめる（取れなかったと伝わる）", kiku("no", "no", "no"), ("OSError", 3))
+mite("鍵のまちがい（403）→ すぐあきらめる", kiku(403), ("HTTPError", 1))
 
 # ── 入口（main）：待つのは定時の回だけ ──
 nerai("物置組立:富士市")
@@ -156,7 +228,7 @@ def k(slug, kubun):
     return {"art": kiji(slug, slug), "kubun": kubun, "midashi": "m", "riyuu": "r"}
 
 
-def naoshi(hi=None, midoku=(), click=(), soudan=(), juni=True, **kae):
+def naoshi(hi=None, midoku=(), click=("mukashi",), soudan=("mukashi",), juni=True, **kae):
     def ng(*a):
         raise RuntimeError("取れない")
     junbi(kakinaoshi_kouho=kouho_uso, kakinaoshi_kiroku=lambda: {},
@@ -164,7 +236,7 @@ def naoshi(hi=None, midoku=(), click=(), soudan=(), juni=True, **kae):
           kensaku_midoku=(ng if midoku is None else lambda tok, n: list(midoku)),
           kensaku_click_zenkikan=(ng if click is None else lambda tok: {"/blog/%s/" % s for s in click}),
           soudan_kiji=(ng if soudan is None else lambda d=None: {"/blog/%s/" % s for s in soudan}), **kae)
-    r = m.naoshi_matsu([kiji(s, s) for s in ("p", "q", "r", "s")], set(), {"tok": "t", "page": {}} if juni else None)
+    r = m.naoshi_matsu([kiji(s, s) for s in ("p", "q", "r", "s")], set(), {"tok": "t", "page": {"/blog/x/": {}} if juni is True else {}} if juni is not False else None)
     return [x["art"]["slug"] for x in r[0]], r[1][:10]
 
 
@@ -173,14 +245,17 @@ mite("①（許認可の線の直し）は、きのう書き直していても�
 KOUHO["①"] = []
 mite("書き直しが6日前 → 待つ", naoshi(hi=6), ([], "書き直しが6日前に出"))
 mite("7日前 → ②を選ぶ", naoshi(hi=7), (["q"], ""))
-mite("検索の数字が取れない → 待つ（古い順の③へ進まない）", naoshi(hi=7, juni=False), ([], "検索の数字が取れない"))
+mite("検索の数字が取れない → 書き直さない（古い順の③へ進まない）", naoshi(hi=7, juni=False), ([], "検索の数字が取れませ"))
+mite("検索の数字の答えが0件 → 取れなかったことにする", naoshi(hi=7, juni=0), ([], "検索の数字が取れませ"))
 mite("まだ読まれていない書き直しが10本 → 待つ", naoshi(hi=7, midoku=range(10)), ([], "Google がまだ"))
 mite("9本 → 通す", naoshi(hi=7, midoku=range(9)), (["q"], ""))
-mite("最後に読んだ日が取れない → 待つ", naoshi(hi=7, midoku=None), ([], "Google が最後"))
+mite("最後に読んだ日が取れない → 待つ", naoshi(hi=7, midoku=None), ([], "検索の数字が取れませ"))
 mite("前にクリックのあった記事は選ばない", naoshi(hi=7, click=("q",)), ([], "検索で上がる見込みが"))
 mite("前に相談のあった記事も選ばない", naoshi(hi=7, soudan=("q",)), ([], "検索で上がる見込みが"))
-mite("クリックが確かめられない → 待つ", naoshi(hi=7, click=None), ([], "前にクリックや相談の"))
-mite("相談が確かめられない → 待つ", naoshi(hi=7, soudan=None), ([], "前にクリックや相談の"))
+mite("クリックが確かめられない → 待つ", naoshi(hi=7, click=None), ([], "検索の数字が取れませ"))
+mite("相談が確かめられない → 待つ", naoshi(hi=7, soudan=None), ([], "検索の数字が取れませ"))
+mite("クリックのあった記事が0本と返ってきた → 守る記事が分からないので、書き直さない", naoshi(hi=7, click=()), ([], "検索の数字が取れませ"))
+mite("相談のあった記事が0本と返ってきた → 同じ", naoshi(hi=7, soudan=()), ([], "検索の数字が取れませ"))
 KOUHO["②"] = []
 mite("②が無ければ待つ（③へ進まない）", naoshi(hi=7), ([], "検索で上がる見込みが"))
 KOUHO["②"] = [k("q", "②"), k("r", "②")]
@@ -190,7 +265,7 @@ mite("候補が2本あれば、順番のまま渡す", naoshi(hi=7), (["q", "r"]
 def aruku13(matsu, env=None):
     kaita = []
     junbi(MODE="kakinaoshi-dry", KEY="x", GH_PAT="", MATSU=matsu, existing=lambda: [kiji(s, s) for s in ("p", "q", "r", "s")],
-          kakinaoshi_kouho=kouho_uso, kakinaoshi_kiroku=lambda: {}, kensaku_juni=lambda: {"tok": "t", "page": {}},
+          kakinaoshi_kouho=kouho_uso, kakinaoshi_kiroku=lambda: {}, kensaku_juni=lambda: {"tok": "t", "page": {"/blog/x/": {}}},
           kakinaoshi_hi=lambda: {"mae": date.today()}, kakinaoshi_kaku=lambda s, d: kaita.append(s["art"]["slug"]))
     os.environ.update(env or {})
     try:
