@@ -355,7 +355,13 @@ function renderSteps(block) {
 const SOUDAN = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'soudan.json'), 'utf8')).shigoto;
 const DENWA = '0545-78-3704';
 
-function renderOkuru(shigoto) {
+// 例の中の市を、読んでいる記事の市に合わせる（沼津市の記事の例が「富士市です。」だった）。
+// 市が1つだけ出てくる例に限る。「沼津市から富士市へ」のように2つ出る例は、そのまま（同じ市どうしになってしまう）
+const SHI_NA = /富士宮市|富士市|沼津市|静岡市|三島市|御殿場市|裾野市|伊豆の国市|伊豆市|伊東市|熱海市/g;
+const kijiShi = (a) => (a?.title.match(SHI_NA) || [])[0] || '';
+const reiShi = (rei, shi) => (shi && (rei.match(SHI_NA) || []).length === 1 ? rei.replace(SHI_NA, shi) : rei);
+
+function renderOkuru(shigoto, shi = '') {
   const s = SOUDAN[shigoto];
   if (!s) return '';
   return `
@@ -366,13 +372,13 @@ function renderOkuru(shigoto) {
       </div>
       <div>
         <p class="cta-okuru-dai">送り方の例</p>
-        <p class="cta-rei">${esc(s.rei)}</p>
+        <p class="cta-rei">${esc(reiShi(s.rei, shi))}</p>
       </div>
       <p class="cta-okuru-ato">番地やお名前は、最初は要りません。${s.isogi ? 'お急ぎのときや、' : ''}写真が難しいときは、お電話でお聞かせください。</p>
     </div>`;
 }
 
-function renderCta(block, { regularCare = false, shigoto = '', ichiran = true } = {}) {
+function renderCta(block, { regularCare = false, shigoto = '', ichiran = true, shi = '' } = {}) {
   const heading = block?.heading || '見積もりは無料です。まずはお気軽にご相談ください。';
   const sub = block?.sub || '富士市・富士宮市・静岡県内、山梨県、神奈川県海老名市以西まで対応しています。';
   const yoyaku = !regularCare && SOUDAN[shigoto]?.yoyaku;
@@ -384,7 +390,7 @@ function renderCta(block, { regularCare = false, shigoto = '', ichiran = true } 
     <p class="cta-sub">${inline(sub)}</p>
     ${block?.dekinai ? '<p class="cta-sub">頼めるか迷った物も、写真を送ってください。どれに当たるかお答えします。</p>' : ''}
     </div>
-    ${renderOkuru(shigoto)}
+    ${renderOkuru(shigoto, shi)}
     ${kyaraImg('mitsumori', 'cta-kyara')}
     <div class="cta-buttons">
       <a class="btn btn-line" href="${LINE_URL}" target="_blank" rel="noopener">${regularCare ? '公式LINEで定期のお手入れを相談する' : '公式LINEで相談する<small>登録＋成約で最大3,000円割引</small>'}</a>
@@ -1073,7 +1079,7 @@ function renderArticlePage(article, all = [], pillar = null) {
   const ctaAt = blocksWithIds.findIndex((b) => b.type === 'cta');
   const jishaI = jisha ? jishaAt(blocksWithIds, jisha) : -1;
   const bodyBlocks = blocksWithIds
-    .map((b, i) => (i === firstP && toc ? toc + '\n' : '') + (douga && i === ctaAt ? renderDouga(douga, article.slug) + '\n' : '') + (jisha && jishaI < 0 && i === ctaAt ? renderJisha(jisha, article.slug) + '\n' : '') + renderBlock(b, { regularCare, shigoto: shigotoOf(article) }) + (jisha && i === jishaI ? '\n' + renderJisha(jisha, article.slug) : ''))
+    .map((b, i) => (i === firstP && toc ? toc + '\n' : '') + (douga && i === ctaAt ? renderDouga(douga, article.slug) + '\n' : '') + (jisha && jishaI < 0 && i === ctaAt ? renderJisha(jisha, article.slug) + '\n' : '') + renderBlock(b, { regularCare, shigoto: shigotoOf(article), shi: kijiShi(article) }) + (jisha && i === jishaI ? '\n' + renderJisha(jisha, article.slug) : ''))
     .join('\n') + (douga && ctaAt < 0 ? renderDouga(douga, article.slug) : '')
     + (jisha && jishaI < 0 && ctaAt < 0 ? renderJisha(jisha, article.slug) : '');
   const dateStr = article.publishDate;
