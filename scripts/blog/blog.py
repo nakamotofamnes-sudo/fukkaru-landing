@@ -110,6 +110,8 @@ FACTS = """
   書かない。夜間・休日の対応も書かない（2026-09-14、中元さんに確認）
 ・**家具を壁に固定する作業（転倒防止の金具の取り付けなど）は受けていない。**
   書かない（2026-10-09、中元さんに確認）
+・**家具の組み立ては、どれも 8,000円〜**（ベッド・二段ベッド・ロフトベッド・電動ベッド・学習机・棚・収納。料金表の「家具・デスクの組み立て」）。
+  **15,000円〜 は、物置の設置・解体と、軽引越しの額**（2026-12-27）
 ・**物置（2026-10-12・10-13、中元さんに確認）**
   ・設置・解体は 15,000円〜（料金表の「物置の設置・解体」）。**移設も 15,000円〜**
   ・**転倒防止のアンカーでの固定は、受けている**（土用・コンクリート用・アスファルト用）。**10,000円〜**
@@ -1831,8 +1833,9 @@ KYOKA_NAOSHI = (
     # 片付けの 40,000円〜 は、税込か税抜かも、何が含まれるかも決まっていない（2026-11-22。AIは言っても「（税込）」「処分費を含んだ総額」と書く）
     (r"(40,000円(?:〜|（めやす）)?)（税(?:込|抜)(?:み)?）", r"\1"),
     # 同じ日（不用品の運搬）：「不用品の運搬（8,000円〜）」。料金表は 5,000円〜（8,000円〜 は家具・家電の運搬）
-    # （「家具や不用品の運搬（8,000円〜）」は、家具・家電の額なので触らない）
-    (r"((?<![や・と])不用品の運搬(?:・まだ使えるものの引き取り)?(?:（|は、?|が、?|：))8,000円", r"\g<1>5,000円"),
+    # （不用品の運搬の額は gaku_naosu で直す。「家具や不用品の運搬（8,000円〜）」は、家具・家電の額なので触らない）
+    # 「「まだ使えるものは引き取ります」ので、お気軽に…」（試し運転9。守ることの文を、かぎかっこごと写した形）
+    (r"「(まだ使えるものは引き取り)ます」(?=ので|から)", r"\1ます"),
     # 2026-12-27 の試し運転（部屋の片付け）：「40,000円〜（税込／税抜）でお受けしております」。どちらか決めていない書きかけなので、どの額でも外す
     (r"[（(]税(?:込|抜)[みき]?(?:[／/・、]|または)税(?:込|抜)[みき]?[）)]", ""),
     # 同じ日（不用品の運搬）：「確認しておくと、作業当日になってからの追加料金発生を抑えられます」（お見積りより増えると読める）
@@ -3096,6 +3099,89 @@ def zei_naosu(s: str) -> str:
     return "".join(b if _ZEI_OK.search(b) else _ZEI.sub(r"\1", b) for b in re.split(r"(?<=[。！？\n])", s)) if "（税" in s else s
 
 
+# ── 仕事と額の組み合わせを、料金表にそろえる（2026-12-27）
+# 「ベッドの組み立ては15,000円〜」「物置のアンカー固定作業は、15,000円〜」「草むしりは10,000円〜」。どの額も料金表の**どこか**にはあるので、
+# 金額の弁は通していた（公開中の記事にも5本あった）。**仕事の言葉のすぐ後ろに付いた額だけ**を、料金表のその仕事の額にする。
+# 額は料金表（Services.tsx）から読む。ここに額を書かない（料金が変わったとき、正しい額を古い額に戻してしまう）
+# 触らない：前に「や・・・と」で別の仕事が並ぶ文（どちらの額か決められない）／相場・ほかの会社・お店の話／「15,000円〜30,000円」の幅／
+#   料金表に無い額（作った額は、金額の弁が止める）／草刈り（手作業と機械で額が2つある）・洗浄（場所で額がちがう）・防草シート（品物の値段の話がある）
+_GAKU_KAGU = (r"(?:(?:二段|ロフト|電動|介護|パイプ)?ベッド|学習机|机|デスク|家具|本棚|食器棚|棚|収納(?:家具|棚|ラック)?|ラック|チェスト|タンス|ソファ|テーブル|キャビネット)")
+_GAKU_KUMI = r"(?:組み?立て?)"
+_GAKU_MONOOKI = r"物置の?(?:設置|解体|移設|" + _GAKU_KUMI + r")(?:・(?:設置|解体|移設|撤去|" + _GAKU_KUMI + r"))*"
+_GAKU_SHIGOTO = [   # （料金表の題, 仕事の言葉）
+    ("家具・デスクの組み立て", _GAKU_KAGU + r"(?:[、・やと]" + _GAKU_KAGU + r")*(?:（[^（）]{0,30}）)?(?:など)?の?" + _GAKU_KUMI + r"(?:・(?:設置|解体))?"),
+    ("物置のアンカー固定", r"(?:物置の)?アンカー(?:での?|の)?固定"),
+    ("草むしり（手作業）", r"草むしり(?:（[^（）]{0,12}）)?"),
+    ("不用品の運搬・まだ使えるものの引き取り", r"不用品の運搬(?:・まだ使えるものの引き取り)?"),
+    ("物置の設置・解体", _GAKU_MONOOKI),
+    ("軽引越し", r"(?:軽引越し|軽引っ越し|単身の?引越し|単身の?引っ越し)"),
+    ("まだ使える物置の引き取り", r"物置の引き取り"),
+]
+_GAKU_TSUNAGI = (r"(?:作業|サービス)?(?:の?(?:料金|費用|金額)(?:の?目安)?|の?目安)?(?:は、?|が、?|なら、?|で、?|も、?|：\s*|:\s*|（|[ 　]+)"
+                 r"(?:約|およそ|おおよそ|目安として)?(?:\*\*)?")
+_GAKU_EN = r"(?P<g>\d{1,2},\d{3})(?=円(?!\s*[〜～\-−]\s*\d|から\d|前後|程度|ほど|くらい|ぐらい|台|以上|以下|未満))"
+_GAKU_RE = [(dai, re.compile(r"(?<![や・とび])(?P<mae>" + shi + _GAKU_TSUNAGI + r")" + _GAKU_EN),
+             re.compile(r"\s*(?:\*\*)?" + shi + r"(?:作業)?(?:（[^（）]*）)?(?:\*\*)?\s*")) for dai, shi in _GAKU_SHIGOTO]
+_GAKU_HOKA = re.compile(r"相場|平均|他社|業者|(?<!合同)会社|お店|店舗|メーカー|センター|量販|大手|レンタル|購入|値段|本体")
+# 「ベッド（…）や物置の組み立ては15,000円〜」（9/23 の記事の実物）。15,000円〜 は物置の額なので、前に並んだ家具だけ外す
+_GAKU_NARABI = re.compile(_GAKU_KAGU + r"(?:（[^（）]{0,30}）)?(?:など)?[や・と](?=" + _GAKU_MONOOKI + _GAKU_TSUNAGI + _GAKU_EN + r")")
+_GAKU_HYOU: dict = {}
+
+
+def _gaku_hyou() -> dict:
+    """料金表の「題 → 額」。読めなければ空（＝何も直さない）。"""
+    if not _GAKU_HYOU:
+        try:
+            text = SERVICES_TSX.read_text(encoding="utf-8")
+        except OSError:
+            return {}
+        for m in PRICE_ROW_IN_TSX.finditer(text):
+            g = re.search(r"\d{1,3}(?:,\d{3})+", m.group(2))
+            if g:
+                _GAKU_HYOU[m.group(1)] = g.group(0)
+    return _GAKU_HYOU
+
+
+def gaku_naosu(s: str) -> str:
+    if "円" not in s:
+        return s
+    hyou = _gaku_hyou()
+    aru = set(hyou.values())
+    out = []
+    for b in re.split(r"(?<=[。！？\n])", s):
+        if "円" in b and not _GAKU_HOKA.search(b):
+            mono = hyou.get("物置の設置・解体")
+            b = _GAKU_NARABI.sub(lambda m: "" if m.group("g") == mono else m.group(0), b)
+            for dai, pat, _ in _GAKU_RE:
+                g = hyou.get(dai)
+                if g:
+                    b = pat.sub(lambda m: m.group("mae") + (g if m.group("g") in aru else m.group("g")), b)
+        out.append(b)
+    return "".join(out)
+
+
+def gaku_hyou_naosu(blocks: list) -> tuple[list, int]:
+    """表の行（1列目が仕事・その右が額だけのマス）も、同じ組み合わせにそろえる。"""
+    n, hyou = 0, _gaku_hyou()
+    aru = set(hyou.values())
+    for b in blocks:
+        if not (isinstance(b, dict) and b.get("type") == "table" and isinstance(b.get("rows"), list)):
+            continue
+        hs = b["headers"] if isinstance(b.get("headers"), list) else []
+        for r in b["rows"]:
+            if not (isinstance(r, list) and len(r) > 1 and isinstance(r[0], str)) or _GAKU_HOKA.search(r[0]):
+                continue
+            g = next((hyou[dai] for dai, _, retsu in _GAKU_RE if dai in hyou and retsu.fullmatch(r[0])), None)
+            for i in range(1, len(r)):
+                if not g or not isinstance(r[i], str) or (i < len(hs) and isinstance(hs[i], str) and _GAKU_HOKA.search(hs[i])):
+                    continue
+                m = re.fullmatch(r"(\s*(?:\*\*)?約?)(\d{1,2},\d{3})(円(?:〜|から)?(?:\*\*)?\s*)", r[i])
+                if m and m.group(2) in aru and m.group(2) != g:
+                    r[i] = m.group(1) + g + m.group(3)
+                    n += 1
+    return blocks, n
+
+
 # 「そのため、法に則った確実な処分をお約束できます」（2026-12-27 の試し運転）。処分をするのは許可を持つ業者なので、フッ軽は約束しない
 _SHOBUN_OYAKUSOKU = re.compile(r"(?:処分|処理)(?:を|まで)、?(?:お約束|保証)(?:できます|できる|させていただ|いたします|致します|します|しています|しております|する(?!もの(?:では|じゃ)))")
 
@@ -3111,7 +3197,7 @@ def _kyoka(s: str) -> str:
     s = hannyu_naosu(s)
     for pat, ato in KYOKA_NAOSHI:
         s = re.sub(pat, ato, s)
-    s = zei_naosu(fusegu_naosu(genchi_muryo_naosu(bakkon_naosu(fukumu_naosu(ukenai_naosu(s))))))
+    s = gaku_naosu(zei_naosu(fusegu_naosu(genchi_muryo_naosu(bakkon_naosu(fukumu_naosu(ukenai_naosu(s)))))))
     # お客様のごみを代わりに運ぶ・処分を引き受ける約束は、書けるかたちの文に差し替える
     s = unpan_naosu(s)
     # 物置の引き取りを約束する文で、「まだ使える」が同じ文に無いものは、外す前に「（まだ使えるもの）」を足す（2026-10-14）
@@ -4551,6 +4637,8 @@ def seikei(art: dict) -> int:
     atarashii, n = nai_naosu(art, atarashii)
     naoshita += n
     atarashii, n = hosho_hyou_naosu(atarashii)
+    naoshita += n
+    atarashii, n = gaku_hyou_naosu(atarashii)      # 表の「仕事と額」（2026-12-27）
     naoshita += n
     # 受けていない作業（家具を壁に固定する）を外す（2026-10-09 夜）
     atarashii, n = kabe_naosu(art, atarashii)
