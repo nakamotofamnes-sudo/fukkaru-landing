@@ -176,10 +176,15 @@ function kugiru(s) {
  */
 function withIds(blocks) {
   let n = 0;
+  const mita = new Set();
   return blocks.map((b) => {
     if (b.type !== 'h2') return b;
     n += 1;
-    return b.id ? b : { ...b, id: `s${n}` };
+    let id = b.id || `s${n}`;
+    // 同じ id の見出しが2つあると、目次のどちらを押しても1つ目へ飛ぶ（2026-12-27。粗大ごみの記事で出ていた）
+    if (mita.has(id)) id = `${id}-${n}`;
+    mita.add(id);
+    return b.id === id ? b : { ...b, id };
   });
 }
 
