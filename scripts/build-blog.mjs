@@ -357,8 +357,8 @@ const DENWA = '0545-78-3704';
 
 // 例の中の市を、読んでいる記事の市に合わせる（沼津市の記事の例が「富士市です。」だった）。
 // 市が1つだけ出てくる例に限る。「沼津市から富士市へ」のように2つ出る例は、そのまま（同じ市どうしになってしまう）
-const SHI_NA = /富士宮市|富士市|沼津市|静岡市|三島市|御殿場市|裾野市|伊豆の国市|伊豆市|伊東市|熱海市/g;
-const kijiShi = (a) => (a?.title.match(SHI_NA) || [])[0] || '';
+const SHI_NA = /富士宮市|富士市|沼津市|静岡市|三島市|御殿場市|裾野市|伊豆の国市|伊豆市|伊東市|熱海市|函南町|長泉町|清水町/g;
+const kijiShi = (a) => (a?.title.match(SHI_NA) || [])[0] || (a?.title.includes('富士宮') ? '富士宮市' : '');
 const reiShi = (rei, shi) => (shi && (rei.match(SHI_NA) || []).length === 1 ? rei.replace(SHI_NA, shi) : rei);
 
 function renderOkuru(shigoto, shi = '') {
