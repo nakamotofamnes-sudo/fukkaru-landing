@@ -425,6 +425,20 @@ function renderUnpanAnnai(article, all) {
   </ul></nav>`;
 }
 
+// ── 中心の1ページへの案内（2026-12-27）──
+// 同じ言葉で何ページも検索に出ているとき、ほかのページの導入のすぐ下から、中心の1ページへ案内する。
+// どのページからどこへ出すかは content/matome-annai.json の1か所。記事の JSON は触らない
+const MATOME_ANNAI = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'matome-annai.json'), 'utf8')).matome;
+
+function renderMatomeAnnai(slug) {
+  return MATOME_ANNAI.filter((m) => m.page[slug] && m.saki !== slug)
+    .map((m) => `<nav class="erabu" aria-label="${esc(m.page[slug])}"><b>${esc(m.page[slug])}</b>
+  <ul>
+    <li><a href="/blog/${esc(m.saki)}/"><span>${esc(m.moji)}</span></a></li>
+  </ul></nav>`)
+    .join('\n');
+}
+
 function pageUrl(base, slug) {
   return `${SITE_URL}/${base}/${slug}/`;
 }
@@ -1072,7 +1086,7 @@ function renderArticlePage(article, all = [], pillar = null) {
   // h2 が無い記事は、これまでどおり lead の直後
   const regularCare = /見回り|見守り|巡回清掃|共用部|月額/.test([article.title, article.metaDescription, ...(article.keywords || [])].join(' '));
   const blocksWithIds = withArticlePhoto(article.slug, withDekinaiSoudan(withIds(article.blocks)));
-  const toc = renderUnpanAnnai(article, all) + renderToc(blocksWithIds);
+  const toc = renderUnpanAnnai(article, all) + renderMatomeAnnai(article.slug) + renderToc(blocksWithIds);
   const firstH2 = blocksWithIds.findIndex((b) => b.type === 'h2');
   const firstP = firstH2 >= 0 ? firstH2 : blocksWithIds.findIndex((b) => b.type !== 'lead');
   const jisha = jishaFor(article);
@@ -1171,10 +1185,12 @@ function renderPillarPage(pillar, articles) {
   const pb = withArticlePhoto(pillar.slug, withDekinaiSoudan(withIds(pillar.blocks)));
   const ptoc = renderToc(pb);
   const pFirst = pb.findIndex((b) => b.type !== 'lead');
+  const pannai = renderMatomeAnnai(pillar.slug);
+  const pH2 = pb.findIndex((b) => b.type === 'h2');
   const douga = dougaFor(pillar, { jidou: false });
   const pCta = pb.findIndex((b) => b.type === 'cta');
   const body = pb
-    .map((b, i) => (i === pFirst && ptoc ? ptoc + '\n' : '') + (douga && i === pCta ? renderDouga(douga, pillar.slug) + '\n' : '') + renderBlock(b, { shigoto: shigotoOfPillar(pillar.slug) }))
+    .map((b, i) => (i === pFirst && ptoc ? ptoc + '\n' : '') + (i === pH2 && pannai ? pannai + '\n' : '') + (douga && i === pCta ? renderDouga(douga, pillar.slug) + '\n' : '') + renderBlock(b, { shigoto: shigotoOfPillar(pillar.slug) }))
     .join('\n') + (douga && pCta < 0 ? renderDouga(douga, pillar.slug) : '');
   const bodyHtml = `${renderHero({
     cat: 'まとめ',
@@ -1556,6 +1572,14 @@ function main() {
   const nai = [...new Set(articles.map(pillarSlugOf))].filter((s) => s && !pillars.some((p) => p.slug === s));
   if (nai.length) {
     console.error(`[build-blog] まとめのページがありません: ${nai.join(', ')}（scripts/shigoto.mjs の pillar と content/pillar の slug をそろえてください）`);
+    process.exit(1);
+  }
+
+  // 中心の1ページへの案内（content/matome-annai.json）の住所が、ぜんぶ実在するか
+  const aruSlug = new Set([...articles, ...pillars].map((x) => x.slug));
+  const naiAnnai = MATOME_ANNAI.flatMap((m) => [m.saki, ...Object.keys(m.page)]).filter((x) => !aruSlug.has(x));
+  if (naiAnnai.length) {
+    console.error(`[build-blog] 案内のページがありません: ${naiAnnai.join(', ')}（content/matome-annai.json）`);
     process.exit(1);
   }
 

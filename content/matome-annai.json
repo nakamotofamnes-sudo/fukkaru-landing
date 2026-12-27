@@ -1,0 +1,19 @@
+{
+  "_": "同じ言葉で何ページも検索に出ているとき、中心の1ページへ、ほかのページから案内する（2026-12-27）。「不用品回収 富士市」が10ページに散って平均13.7位だった（11/28〜12/25・127回）。前は案内がページのいちばん下だけか、無かった。記事の題名・本文・住所は変えない。moji＝案内の文字（中心のページに実際に書いてあることだけ。フッ軽が「回収する」と読める形にしない）。page＝案内を出すページの住所の名前 → 案内の見出し。トップは前から案内が3つあるので入れない。",
+  "matome": [
+    {
+      "saki": "fuji-unpan-kaitori-guide",
+      "moji": "富士市で不用品回収を頼む前に見るまとめ｜運び出しの料金・引き取れるもの・許可の話",
+      "page": {
+        "fuji-city-fuyohin-kaishuu-madokuguchi-benriya": "料金と頼める範囲を、まとめて見る",
+        "fuji-fuyohin-uketuke-junbi-benriya": "料金と頼める範囲を、まとめて見る",
+        "fuji-fuyohin-kaishuu-mae-ketsumai": "料金と頼める範囲を、まとめて見る",
+        "fuji-city-nenmatsu-katazuke-riyosin-benriya": "料金と頼める範囲を、まとめて見る",
+        "fuji-city-furniture-appliances-resale-cost-reduction": "料金と頼める範囲を、まとめて見る",
+        "fuji-ihinseng-katazuke-hikiteri-ryokinn": "お部屋ごとではなく、品物を運び出したいとき",
+        "fuji-kaitai-mono-dashikata-benriya": "ご自身で運ぶのが難しいとき",
+        "fuji-gomi-dashikata": "ご自分で運ぶのが難しいとき"
+      }
+    }
+  ]
+}
