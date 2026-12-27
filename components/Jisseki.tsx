@@ -55,7 +55,7 @@ const REI: Rei[] = [
     shigoto: '運搬',
     title: '雨の日の運搬',
     caption: '雨の日は、荷物をシートで覆い、ベルトで固定して運びます。',
-    ato: { src: '/jisseki/unpan-ame.jpg', alt: '軽トラックの荷台。荷物を青いシートで覆い、ベルトで固定している', label: '積み込み' },
+    ato: { src: '/jisseki/unpan-ame.jpg', alt: 'トラックの荷台。荷物を青いシートで覆い、ベルトで固定している', label: '積み込み' },
     link: '/blog/hikkoshi-unpan/',
   },
   {
