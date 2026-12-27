@@ -120,7 +120,7 @@
     },
     {
       "type": "p",
-      "text": "家具、家電、雑貨など、状態の良いものであれば、処分費用がかからない、あるいは引き取りの対象となる可能性もございます。"
+      "text": "家具、家電、雑貨など、引き取れるかどうかは、品物の状態を見て決めます。"
     },
     {
       "type": "p",
@@ -321,7 +321,7 @@
     }
   ],
   "publishDate": "2026-12-02",
-  "updatedDate": "2026-12-22",
+  "updatedDate": "2026-12-27",
   "ogImage": "/blog/fuji-fuyohin-kaishuu-mae-ketsumai.jpg",
   "heroImage": "/blog/fuji-fuyohin-kaishuu-mae-ketsumai-bg.jpg"
 }
