@@ -1873,7 +1873,9 @@ def kajo_naosu(b) -> int:
                 if atama and tejun and shin and isinstance(shin[-1], str) and shin[-1].startswith("**%s**：" % atama):
                     shin[-1] += ("" if re.search(r"[。！？]\**$", shin[-1]) else "。") + naka
                 elif atama and _KAJO_FUDA.match(naka):
-                    shin.append(naka)       # 「**傾斜:** …」のように自分の見出しがあれば、上の見出しは重ねない
+                    # 自分の見出し（「**液体:** …」）を持つ項目。**上の見出しは、太字だけ外して必ず残す**
+                    # （「お受けできないもの:」が消えると、受けるものに読める＝別の目・2026-12-27）
+                    shin.append("%s：%s" % (atama, naka))
                 else:
                     shin.append("**%s**：%s" % (atama, naka) if atama else naka)
                 continue
