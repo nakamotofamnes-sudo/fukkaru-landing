@@ -151,7 +151,11 @@
           "8,000円〜"
         ],
         [
-          "軽引越し（家具・家電中心）",
+          "家具・家電の運搬（1点から）",
+          "8,000円〜"
+        ],
+        [
+          "軽引越し（お部屋の荷物をまとめて）",
           "15,000円〜"
         ]
       ]
@@ -208,7 +212,7 @@
     }
   ],
   "publishDate": "2026-11-14",
-  "updatedDate": "2026-11-14",
+  "updatedDate": "2026-12-27",
   "ogImage": "/blog/numazu-furniture-assembly-failure-guide.jpg",
   "heroImage": "/blog/numazu-furniture-assembly-failure-guide-bg.jpg"
 }

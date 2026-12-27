@@ -137,7 +137,11 @@
           "8,000円〜"
         ],
         [
-          "軽引越し（家具・家財の運搬）",
+          "家具・家電の運搬（1点から）",
+          "8,000円〜"
+        ],
+        [
+          "軽引越し（お部屋の荷物をまとめて）",
           "15,000円〜"
         ],
         [
@@ -242,7 +246,7 @@
     }
   ],
   "publishDate": "2026-11-23",
-  "updatedDate": "2026-11-23",
+  "updatedDate": "2026-12-27",
   "ogImage": "/blog/fuji-moving-furniture-assembly-disassembly-transport-guide.jpg",
   "heroImage": "/blog/fuji-moving-furniture-assembly-disassembly-transport-guide-bg.jpg"
 }
