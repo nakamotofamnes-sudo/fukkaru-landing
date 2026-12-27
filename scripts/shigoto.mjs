@@ -40,6 +40,8 @@ export const SHIGOTO = {
 // 題名だけでは決まらない記事。slug → 仕事
 const KOTEI = {
   'fukkaru-toha-fuji-benriya': 'kaisha',
+  // 「老人ホーム」とあるが、運ぶ先のない荷物を片付ける話（施設の引越しは 'shisetsu'）
+  'roujin-home-taikyo-nimotsu-katazuke': 'heya',
   // 「刈った草の出し方」「枝の出し方」と題名にあるが、読む人が頼むのは草刈り
   'fuji-kusakari-erabikata-nanndemoya': 'kusa',
   'fuji-kusakari-shori-benriya-hikaku': 'kusa',

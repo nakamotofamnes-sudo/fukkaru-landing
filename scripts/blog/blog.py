@@ -4240,6 +4240,28 @@ def nise_namae(whole: str) -> list[str]:
             if not any(m.group(1).startswith(ok) for ok in _NANORI_DENAI)]
 
 
+# ── 日本語の文に、外国語がそのまま残ったもの（2026-12-27）──
+# 「その条件についても beforehand お伝えし」「部品を incorrectly 付けたりすると」「eine Minute（1分）でも早く」。
+# 3本が、公開まで通っていた（10/10 の「届出をgarakanております」と同じ形）。
+# 機械では訳せないので、直さずに、やり直させる。**小文字だけの4字以上の言葉**で、住所・メール・型番の一部でないものだけ。
+# IKEA・PayPay・iPhone のような名前は大文字が入るので当たらない。小文字だけの名前は、下の一覧で通す
+_GAIKOKUGO = re.compile(r"(?<![A-Za-z0-9./@_:%&=?#<\-])[a-zà-öø-ÿ]{4,}(?![A-Za-z0-9./@_:%&=\-])")
+_GAIKOKUGO_OK = {"note", "docomo", "ikea", "nitori", "muji", "wifi", "paypay", "line", "google", "amazon"}
+
+
+def gaikokugo(art: dict) -> list[str]:
+    """画面に出る文の中に残った外国語。「…前後…」の形で返す（無ければ空）"""
+    out = []
+    for t in _mojiretsu({k: v for k, v in art.items() if k not in ("slug", "keywords", "category")}):
+        u = re.sub(r"\]\([^)]*\)", "]", t)
+        if not re.search(r"[ぁ-んァ-ヶ一-龥]", u):
+            continue                       # 日本語の無い文字列（住所・画像の置き場・id）は見ない
+        for m in _GAIKOKUGO.finditer(u):
+            if m.group(0) not in _GAIKOKUGO_OK:
+                out.append("%s（…%s…）" % (m.group(0), u[max(0, m.start() - 12):m.end() + 10].strip()))
+    return out
+
+
 def check(art: dict, done: list[dict], attempt: int = 1, last: int = 1,
           kakinaoshi: bool = False) -> list[str]:
     """出せる形になっているか調べる。戻り値は問題点の一覧（空なら合格）。
@@ -4301,6 +4323,11 @@ def check(art: dict, done: list[dict], attempt: int = 1, last: int = 1,
             ng.append("%d番目の段落の中に、見出しか箇条書きが混ざっています。"
                       "**見出しは h3、箇条書きは ul か ol のブロックに分けてください**"
                       % (i + 1))
+
+    # 外国語が残った文。**最後の回は見送る**（一覧に無い小文字の名前で、記事が1本も出ない日を作らない）
+    if attempt < last:
+        for x in gaikokugo(art)[:3]:
+            ng.append("日本語の文に、外国語がそのまま残っています：%s。日本語に直してください" % x)
 
     # ── 他社・比較サイトの名前を弾く（2026-09-11、中元さんの判断）──
     # **指示に書くだけでは守らないことがあるので、出来上がりを見て弾きます。**

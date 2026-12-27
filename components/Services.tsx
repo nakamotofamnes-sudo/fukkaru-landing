@@ -66,7 +66,7 @@ export const groups: Group[] = [
       { title: '不用品の運搬・まだ使えるものの引き取り', price: '5,000円〜', desc: 'まだ使えるものは引き取り、運び出しも承ります', popular: true , link: '/blog/fuji-unpan-kaitori-guide/' },
       // 2026-11-22 中元さん「1R・1K 4万から〜出していい」「決まった書き方でいい」。許認可の線：「まだ使えるものは」を外さない。処分は許可を持つ回収業者と一緒に（フッ軽が処分・回収するとは書かない）
       { title: 'お部屋の片付け・ゴミ屋敷・遺品整理', price: '40,000円〜', desc: '1R・1Kのめやす。広さと量で変わります。まだ使えるものは引き取り、それ以外は一般廃棄物の許可を持つ回収業者と一緒に片付けます', link: '/blog/katazuke/' },
-      { title: '法人向けの緊急運搬', price: '要お見積り', desc: '急ぎの配送・運送に対応します', link: '/blog/hikkoshi-unpan/' },
+      { title: '法人向けの緊急運搬', price: '要お見積り', desc: '急ぎの配送・運送に対応します', link: '/blog/fuji-city-touho-kyukyu-unpan/' },
     ],
   },
   {

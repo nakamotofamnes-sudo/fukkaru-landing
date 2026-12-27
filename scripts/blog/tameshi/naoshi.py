@@ -2017,5 +2017,16 @@ _kh = [{'title': None, 'blocks': None}, {'title': 5, 'blocks': [None, 3, {'type'
 for _x in _kh:
     m.kakko_naosu(_x)          # 変な形でも、例外で止まらない
 
+# 日本語の文に残った外国語（12/27：3本が公開まで通っていた）。1つ目は止める文、2つ目は止めない文
+_GT = ['その条件についても beforehand お伝えし、作業を進めます。', '部品を incorrectly 付けたりすると、破損につながります。',
+       'といった状況では、 eine Minute（1分）でも早く届けたいものです。', '必要な許可・届出をgarakanております。']
+_GN = ['IKEA・ニトリの家具、iPhone の写真、PayPay でのお支払いも大丈夫です。', '[草刈り](/blog/kusakari/)と[note](https://note.com/abcd/)をご覧ください。',
+       '株式会社富士環境保全公社（fujikankyokosya.jp）などがあります。', '「STOP」や「P」の文字も引けます。', '44px×44px程度の大きさ、型番 abcd-1234 の部品。',
+       'noteにもまとめています。', 'Wi-Fi の機械を動かします。', '荷台は 1.30m、重さは 100kg まで。']
+_gk = lambda t: m.gaikokugo({'title': '題', 'blocks': [{'type': 'p', 'text': t}, {'type': 'ul', 'items': [t]}, {'type': 'faq', 'items': [{'q': '題？', 'a': t}]}]})
+kazoeru('外国語が残った文', ['止まらない → ' + t for t in _GT if len(_gk(t)) < 3] + ['止めすぎ → %s %s' % (t, _gk(t)) for t in _GN if _gk(t)])
+for _x in _kh + [{'title': None, 'blocks': [{'type': 'table', 'rows': 3, 'headers': None}]}]:
+    m.gaikokugo(_x)            # 変な形でも、例外で止まらない
+
 print('\nちがったもの 合計:', NG)
 sys.exit(1 if NG else 0)
