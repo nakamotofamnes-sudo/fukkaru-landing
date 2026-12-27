@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 // HP制作の記事（/web/ の下・2026-11-15〜）は別のファイルで作る
 import { buildWeb, webSitemapEntries } from './build-web.mjs';
 import { articlePhoto, articleVideo, renderBA, renderPhoto } from './article-media.mjs';
+// 記事が「何の仕事の話か」は、ここ1か所で決める（2026-12-27。まとめの案内・関連記事・相談の欄が同じ答えを使う）
+import { bunruiOf, pillarSlugOf, shigotoOf, shigotoOfPillar } from './shigoto.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -33,22 +35,28 @@ const KYARA_SIZE = (() => {
   try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'kyara.json'), 'utf8')); } catch { return {}; }
 })();
 const KYARA_BY_CATEGORY = {
-  '家具組立': 'repair',
-  '庭まわり': 'kusakari',
-  '草刈り': 'kusakari',
-  '物置': 'kougu',
-  '不用品の運搬': 'hirou',
-  '空き家・マンション管理': 'bin',
+  // 2026-12-27：分類の名前は scripts/shigoto.mjs の label にそろえた（記事の JSON の category は見ない）
+  '引越し・家具の運搬': 'hikkoshi',
   '荷造り・荷解き': 'hikkoshi',
-  '家具移動・模様替え': 'hikkoshi',
-  '家具の運搬': 'hikkoshi',
-  '掃除': 'hirou',
+  '家具の移動・模様替え': 'hikkoshi',
+  '家具の組み立て': 'repair',
+  '片付け・遺品整理': 'hirou',
+  '不用品の運搬・引き取り': 'hirou',
+  'ごみの出し方': 'point',
+  '草刈り・草むしり': 'kusakari',
+  '庭木の伐採・剪定': 'kusakari',
+  '防草シート・砂利': 'kusakari',
+  '物置': 'kougu',
+  '高圧洗浄・掃除': 'senjo',
+  '空き家・実家の片付け': 'bin',
+  '空き家・建物の管理': 'bin',
   '買い物代行': 'walk',
   '会社のこと': 'greet',
-  '水まわりの軽作業': 'senjo',
 };
 // まとめのページ（柱）は、分類より中身に合う姿を選ぶ
 const KYARA_BY_PILLAR = {
+  'hikkoshi-unpan': 'hikkoshi',
+  katazuke: 'hirou',
   'fuji-gomi-dashikata': 'point',
   'fuji-unpan-kaitori-guide': 'hikkoshi',
   akiya: 'bin',
@@ -123,7 +131,9 @@ function inline(s) {
     .replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
     // [文字](/service/…) -> サイト内のリンク（2026-09-15。柱ページで記号のまま画面に出ていた）
-    .replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, '<a href="$2">$1</a>');
+    .replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, '<a href="$2">$1</a>')
+    // [文字](#…) -> 同じページの見出しへ（2026-12-27。「運びたい物から選ぶ」の表）
+    .replace(/\[([^\]]+)\]\((#[a-z0-9-]+)\)/g, '<a href="$2">$1</a>');
 }
 
 /** 段落の中の改行を、そのまま改行として見せる（2026-09-12）
@@ -166,10 +176,15 @@ function kugiru(s) {
  */
 function withIds(blocks) {
   let n = 0;
+  const mita = new Set();
   return blocks.map((b) => {
     if (b.type !== 'h2') return b;
     n += 1;
-    return b.id ? b : { ...b, id: `s${n}` };
+    let id = b.id || `s${n}`;
+    // 同じ id の見出しが2つあると、目次のどちらを押しても1つ目へ飛ぶ（2026-12-27。粗大ごみの記事で出ていた）
+    if (mita.has(id)) id = `${id}-${n}`;
+    mita.add(id);
+    return b.id === id ? b : { ...b, id };
   });
 }
 
@@ -206,7 +221,8 @@ function dekinaiWadai(t) {
 
 function blockText(b) {
   if (b.type === 'table') return [...(b.headers || []), ...(b.rows || []).flat()].join(' ');
-  if (b.type === 'ul' || b.type === 'ol') return (b.items || []).join(' ');
+  // 箇条書きは項目ごとに見る（空白でつなぐと「自分で管理できない」と「伐採した木の処分」が1つの文に見えて、剪定の記事にごみの相談枠が出ていた・2026-12-27）
+  if (b.type === 'ul' || b.type === 'ol') return (b.items || []).join('\n');
   if (b.type === 'p' || b.type === 'note') return b.text || '';
   return '';
 }
@@ -274,7 +290,7 @@ function midashi(block, tag) {
   return t;
 }
 
-function renderBlock(block, regularCare = false) {
+function renderBlock(block, opt = {}) {
   if (block.type === 'soudan') return renderSoudan();
   if (block.type === 'photo') return renderPhoto(block, esc, inline);
   if (block.type === 'ba') return renderBA(block, esc, inline);
@@ -308,7 +324,7 @@ function renderBlock(block, regularCare = false) {
     case 'note':
       return `<div class="note"><strong>${inline(block.title || 'メモ')}</strong><p>${inlineBr(block.text)}</p></div>`;
     case 'cta':
-      return renderCta(block, regularCare);
+      return renderCta(block, opt);
     case 'faq': {
       const items = block.items
         .map(
@@ -330,23 +346,83 @@ function renderSteps(block) {
   return `<ol class="steps">\n      ${items}\n    </ol>`;
 }
 
-function renderCta(block, regularCare = false) {
+// ── 相談の欄（2026-12-27 作り直し）──
+// 前は「LINEで相談する」と「料金を見る」の2つだけで、LINEを開いた先で何を送ればいいかが書いていなかった。
+// 仕事ごとに「送っていただくもの」3つと、送り方の例を出す。文は content/soudan.json の1か所。
+// ・電話のボタンを足した（LINEを使わない方のため。前は画面の下の帯にしか無かった）
+// ・現地を見てお見積りすることが多い仕事だけ、見積もりの予約（/yoyaku/）の入口も出す
+// ・記事ごとの見出しと文（cta ブロック）は、そのまま上に出す
+// ・料金の一覧（/blog/service/）にも置く。ここまで読んだ方が、押す所が画面の下の帯しか無かった（sogo＝どの仕事か決まっていない方向け）
+const SOUDAN = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'soudan.json'), 'utf8')).shigoto;
+const DENWA = '0545-78-3704';
+
+// 例の中の市を、読んでいる記事の市に合わせる（沼津市の記事の例が「富士市です。」だった）。
+// 市が1つだけ出てくる例に限る。「沼津市から富士市へ」のように2つ出る例は、そのまま（同じ市どうしになってしまう）
+const SHI_NA = /富士宮市|富士市|沼津市|静岡市|三島市|御殿場市|裾野市|伊豆の国市|伊豆市|伊東市|熱海市|函南町|長泉町|清水町/g;
+const kijiShi = (a) => (a?.title.match(SHI_NA) || [])[0] || (a?.title.includes('富士宮') ? '富士宮市' : '');
+const reiShi = (rei, shi) => (shi && (rei.match(SHI_NA) || []).length === 1 ? rei.replace(SHI_NA, shi) : rei);
+
+function renderOkuru(shigoto, shi = '') {
+  const s = SOUDAN[shigoto];
+  if (!s) return '';
+  return `
+    <div class="cta-okuru">
+      <div>
+        <p class="cta-okuru-dai">LINEで送っていただくもの</p>
+        <ol>${s.okuru.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
+      </div>
+      <div>
+        <p class="cta-okuru-dai">送り方の例</p>
+        <p class="cta-rei">${esc(reiShi(s.rei, shi))}</p>
+      </div>
+      <p class="cta-okuru-ato">番地やお名前は、最初は要りません。${s.isogi ? 'お急ぎのときや、' : ''}写真が難しいときは、お電話でお聞かせください。</p>
+    </div>`;
+}
+
+function renderCta(block, { regularCare = false, shigoto = '', ichiran = true, shi = '' } = {}) {
   const heading = block?.heading || '見積もりは無料です。まずはお気軽にご相談ください。';
   const sub = block?.sub || '富士市・富士宮市・静岡県内、山梨県、神奈川県海老名市以西まで対応しています。';
+  const yoyaku = !regularCare && SOUDAN[shigoto]?.yoyaku;
   // 見積もりの紙を持つキャラを横に立たせる（2026-10-29）。文言はこれまでと同じ
   return `
-  <div class="cta-box has-kyara">
+  <div class="cta-box has-kyara" data-basho="waku">
     <div class="cta-text">
     <p class="cta-heading">${inline(heading)}</p>
     <p class="cta-sub">${inline(sub)}</p>
     ${block?.dekinai ? '<p class="cta-sub">頼めるか迷った物も、写真を送ってください。どれに当たるかお答えします。</p>' : ''}
     </div>
+    ${renderOkuru(shigoto, shi)}
     ${kyaraImg('mitsumori', 'cta-kyara')}
     <div class="cta-buttons">
-      <a class="btn btn-line" href="${LINE_URL}" target="_blank" rel="noopener">${regularCare ? '公式LINEで定期のお手入れを相談する' : '公式LINEで相談する（登録＋成約で最大3,000円割引）'}</a>
-      <a class="btn btn-outline" href="${regularCare ? 'https://fuji.creo-sumai.jp/' : SVC_PATH}">${regularCare ? '定期のお手入れの内容・料金を見る' : '料金とサービス一覧を見る'}</a>
+      <a class="btn btn-line" href="${LINE_URL}" target="_blank" rel="noopener">${regularCare ? '公式LINEで定期のお手入れを相談する' : '公式LINEで相談する<small>登録＋成約で最大3,000円割引</small>'}</a>
+      <a class="btn btn-outline" href="tel:${DENWA}">電話で相談する<small>${DENWA}・8:00〜18:00</small></a>
+      <p class="cta-hoka">${yoyaku ? '<a href="/yoyaku/">見積もりに来てほしい日を選ぶ</a>' : ''}${ichiran ? `<a href="${regularCare ? 'https://fuji.creo-sumai.jp/' : SVC_PATH}">${regularCare ? '定期のお手入れの内容・料金を見る' : '料金とサービス一覧を見る'}</a>` : ''}</p>
     </div>
   </div>`;
+}
+
+// ── 運びたい物から選ぶ（2026-12-27）──
+// 「沼津市 家電引越し」で単身の引越しの記事に、「単身引越し」で家電1点の記事に来る方がいる（サーチコンソールの実測）。
+// 引越し・運搬の記事どうしを、同じ案内でつなぐ。読んでいる記事と同じ市の記事を優先し、無ければまとめのページの見出しへ
+const UNPAN = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'unpan-annai.json'), 'utf8'));
+
+function renderUnpanAnnai(article, all) {
+  if (!UNPAN.shigoto.includes(shigotoOf(article))) return '';
+  const aru = new Set(all.map((a) => a.slug));
+  const shi = (article.title.match(AREA_RE) || [])[0] || '';
+  const items = UNPAN.ko
+    .map((k) => {
+      const na = `<span>${esc(k.na)}</span>${k.ryokin ? `<small>${esc(k.ryokin)}</small>` : ''}`;
+      if (Object.values(k.kiji).includes(article.slug)) return `<li><span class="ima" aria-current="page"><span>${esc(k.na)}</span><small>この記事</small></span></li>`;
+      const slug = k.kiji[shi];
+      const href = slug && aru.has(slug) ? `/blog/${slug}/` : `/blog/${UNPAN.matome}/#${k.id}`;
+      return `<li><a href="${esc(href)}">${na}</a></li>`;
+    })
+    .join('\n    ');
+  return `<nav class="erabu" aria-label="${esc(UNPAN.midashi)}"><b>${esc(UNPAN.midashi)}</b>
+  <ul>
+    ${items}
+  </ul></nav>`;
 }
 
 function pageUrl(base, slug) {
@@ -391,8 +467,8 @@ function jsonLd(article) {
       mainEntity: faqs.map((x) => ({
         '@type': 'Question',
         name: String(x.q),
-        // 文中リンク [文字](https://…) は、構造化データでは文字だけにする
-        acceptedAnswer: { '@type': 'Answer', text: String(x.a).replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '$1') },
+        // 文中リンク [文字](https://…)・[文字](/blog/…) と強調の ** は、構造化データでは文字だけにする
+        acceptedAnswer: { '@type': 'Answer', text: String(x.a).replace(/\[([^\]]+)\]\((?:https:\/\/|\/|#)[^)\s]*\)/g, '$1').replace(/\*\*/g, '') },
       })),
     });
   }
@@ -467,6 +543,7 @@ header.site .wrap{max-width:960px;display:flex;align-items:center;justify-conten
 .hero .wrap{max-width:720px;position:relative;z-index:1}
 .hero .wrap.wide{max-width:1000px}
 .hero .cat{display:inline-block;border:1px solid rgba(255,255,255,.25);background:rgba(15,23,42,.35);color:#fff;font-size:12px;font-weight:500;letter-spacing:.04em;padding:4px 10px;border-radius:var(--r);margin-bottom:16px}
+.hero h1,main .wrap>h2,.cta-box h3{text-wrap:balance}
 .hero h1{font-size:clamp(24px,4.2vw,34px);line-height:1.45;margin:0 0 16px;font-weight:700;color:#fff}
 .hero .meta{font-size:12.5px;color:rgba(255,255,255,.9)}
 /* キャラの立つ見出し（2026-10-29）。足を見出しの下の線にそろえるため、下の余白は字の側に持たせる */
@@ -493,7 +570,7 @@ main{background:var(--surface);border-bottom:1px solid var(--hairline);padding:4
 main .wrap{font-size:16px}
 /* 2026-10-29：導入は線で囲まず、字を一段大きく濃くする（見出しの線と見分けるため） */
 .lead{font-size:17px;line-height:1.9;color:var(--ink-900);margin:0 0 34px}
-h2{font-size:22px;font-weight:700;margin:48px 0 18px}
+h2{font-size:22px;font-weight:700;margin:48px 0 18px;scroll-margin-top:76px}
 h3{font-size:17px;font-weight:700;margin:32px 0 12px}
 /* 本文の見出しは、灰色の帯と琥珀の線で区切る（2026-10-29「新聞みたい」への直し）。
    一覧・関連記事・まとめの札の見出しには効かせないため、本文の直下（>）だけ */
@@ -573,22 +650,48 @@ th{background:var(--canvas);font-weight:600;color:var(--ink-900)}
 .soudan p{margin:0 0 8px;font-size:14.5px;color:var(--ink-600)}
 .soudan-link{display:inline-block;font-size:14.5px;font-weight:700;color:var(--accent);text-decoration:underline;text-underline-offset:3px;padding:6px 0}
 /* 2026-10-29：相談の箱だけ、淡い琥珀の面にする（目立たせるのはページで1か所＝ここ）。
-   見積もりの紙を持つキャラを右に立たせ、足を箱の下の線にそろえる */
+   見積もりの紙を持つキャラを右に立たせ、足を箱の下の線にそろえる。
+   2026-12-27：真ん中に「送っていただくもの」と送り方の例。キャラはボタンの右へ */
 .cta-box{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:var(--r);padding:28px 24px;margin:44px 0}
-.cta-box.has-kyara{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"text kyara" "btns kyara";column-gap:20px;align-items:end}
+.cta-box.has-kyara{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"text text" "okuru okuru" "btns kyara";column-gap:20px;align-items:end}
 .cta-text{grid-area:text}
 .cta-box.has-kyara .cta-buttons{grid-area:btns}
-.cta-kyara{grid-area:kyara;display:block;width:auto;max-width:none;height:calc(var(--kh) * .44px);border-radius:0;margin-bottom:-29px}
+.cta-kyara{grid-area:kyara;display:block;width:auto;max-width:none;height:calc(var(--kh) * .36px);border-radius:0;margin-bottom:-29px}
 .cta-heading{font-size:17px;font-weight:700;color:var(--ink-900);margin:0 0 8px;letter-spacing:-0.02em}
 /* 淡い琥珀の上では ink-500 が 4.5:1 を切るので、一段濃く */
 .cta-sub{font-size:13.5px;color:var(--ink-600);margin:0 0 20px}
+.cta-okuru{grid-area:okuru;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;background:var(--surface);border:1px solid var(--accent-line);border-radius:var(--r);padding:16px 18px;margin:0 0 20px}
+.cta-okuru-dai{margin:0 0 8px;font-size:13.5px;font-weight:700;color:var(--ink-900)}
+.cta-okuru ol{margin:0;padding-left:1.5em}
+.cta-okuru li{margin:0 0 6px;font-size:14px;line-height:1.7}
+.cta-okuru li::marker{font-weight:700;color:var(--accent)}
+.cta-rei{margin:0;padding:10px 12px;font-size:14px;line-height:1.75;color:var(--ink-700);background:var(--canvas);border:1px solid var(--hairline);border-radius:var(--r)}
+.cta-okuru-ato{grid-column:1/-1;margin:0;font-size:13px;line-height:1.7;color:var(--ink-600)}
+.cta-hoka{display:flex;flex-wrap:wrap;gap:0 20px;margin:0}
+.cta-hoka a{display:inline-block;padding:10px 0;font-size:14px;font-weight:700;color:var(--ink-900);text-underline-offset:3px}
+.cta-hoka a:hover{color:var(--accent)}
 @media (max-width:560px){
   .cta-box{padding:22px 18px}
-  .cta-box.has-kyara{grid-template-areas:"text kyara" "btns btns";align-items:start}
+  .cta-box.has-kyara{grid-template-areas:"text kyara" "okuru okuru" "btns btns";align-items:start}
   .cta-kyara{height:calc(var(--kh) * .24px);margin:0}
+  .cta-okuru{grid-template-columns:minmax(0,1fr);padding:14px 14px 12px}
 }
+/* 運びたい物から選ぶ（2026-12-27）。目次のすぐ上。1行を44px以上にして、指で押しやすく */
+.erabu{margin:0 0 16px;padding:14px 16px 6px;background:var(--surface);border:1px solid var(--hairline);border-radius:var(--r)}
+.erabu>b{display:block;margin-bottom:4px;font-size:13px;color:var(--accent);letter-spacing:.02em}
+.erabu ul{list-style:none;margin:0;padding:0}
+.erabu li{margin:0;border-top:1px solid var(--hairline)}
+.erabu li:first-child{border-top:0}
+.erabu a,.erabu .ima{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:8px 0;font-size:15px;line-height:1.5;font-weight:600;color:var(--ink-900);text-decoration:none}
+.erabu a>span{text-decoration:underline;text-decoration-color:var(--ink-300);text-underline-offset:4px}
+.erabu a:hover>span{color:var(--accent);text-decoration-color:currentColor}
+.erabu .ima{color:var(--ink-500);font-weight:500}
+.erabu small{flex:0 0 auto;font-size:13px;font-weight:500;color:var(--ink-500);font-variant-numeric:tabular-nums}
 .cta-buttons{display:flex;flex-direction:column;gap:10px;max-width:420px}
 .btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 18px;border-radius:var(--r);font-weight:600;text-decoration:none;font-size:14.5px;transition:background-color .15s,border-color .15s}
+/* ボタンの中の小さい字（割引・電話番号と時間）は、2段目に置く（2026-12-27） */
+.btn small{display:block;margin-top:2px;font-size:12.5px;font-weight:500;line-height:1.5;opacity:.88}
+.btn:has(small){flex-direction:column;padding:11px 18px}
 .btn-line{background:var(--line-green);color:#fff}
 .btn-line:hover{background:var(--line-hover)}
 .btn-outline{background:var(--surface);color:var(--ink-900);border:1px solid var(--ink-300)}
@@ -661,6 +764,7 @@ footer.site a:hover{color:#fff}
 
 /* 記事一覧 */
 .svc-desc{font-size:13px;color:var(--ink-500)}
+.kuwashiku{white-space:nowrap}
 .svc-nav{margin:0 0 8px;padding:16px 18px;border:1px solid var(--line, #e5e7eb);border-radius:8px}
 .svc-nav h2{border:0;padding:0;margin:0 0 10px;font-size:14px;color:var(--ink-500);font-weight:500}
 .svc-nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 10px}
@@ -846,7 +950,7 @@ function dougaLd(v, slug) {
 
 // 記事のページに入っていなかったので、記事ごとの読まれ方が GA4 に1つも出ていなかった（pagePath は「/」だけ）
 const GA4_TAG = `<!-- Google tag (gtag.js) -->
-<script>try{if(localStorage.getItem('fukkaru_cookie')==='no'){window['ga-disable-G-Z092NPG2MW']=true}}catch(e){}</script>
+<script>if(location.hostname!=='fukkaru.creo-sumai.jp')window['ga-disable-G-Z092NPG2MW']=true;try{if(localStorage.getItem('fukkaru_cookie')==='no'){window['ga-disable-G-Z092NPG2MW']=true}}catch(e){}</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z092NPG2MW"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -855,9 +959,10 @@ const GA4_TAG = `<!-- Google tag (gtag.js) -->
 
   gtag('config', 'G-Z092NPG2MW');
 </script>
-<script src="/cookie.js" defer></script>`;
+<script src="/cookie.js" defer></script>
+<script src="/keisoku.js?v=20261227" defer></script>`;
 
-function pageShell({ title, description, canonical, ogType, extraHead, bodyHtml, ogImage }) {
+function pageShell({ title, description, canonical, ogType, extraHead, bodyHtml, ogImage, shigoto = '' }) {
   return `<!doctype html>
 <html lang="ja">
 <head>
@@ -885,7 +990,7 @@ ${ogImage ? `<meta name="twitter:image" content="${esc(ogImage)}">` : ''}
 <style>${PAGE_CSS}</style>
 ${extraHead || ''}
 </head>
-<body>
+<body${shigoto ? ` data-shigoto="${esc(shigoto)}"` : ''}>
 <div class="page">
 <header class="site">
   <div class="wrap">
@@ -903,11 +1008,11 @@ ${bodyHtml}
   </div>
 </footer>
 </div>
-<div class="cta-bar">
+<div class="cta-bar" data-basho="obi">
   <div class="wrap">
     <p>写真を1枚送るだけで、お見積りをお出しします。作業前にご納得いただいてから始めます。</p>
     <a href="${LINE_URL}" target="_blank" rel="noopener">LINEで無料見積もり<span class="sub">（写真1枚でOK）</span></a>
-    <a class="tel" href="tel:0545-78-3704">電話する</a>
+    <a class="tel" href="tel:${DENWA}">電話する</a>
   </div>
 </div>
 </body>
@@ -967,7 +1072,7 @@ function renderArticlePage(article, all = [], pillar = null) {
   // h2 が無い記事は、これまでどおり lead の直後
   const regularCare = /見回り|見守り|巡回清掃|共用部|月額/.test([article.title, article.metaDescription, ...(article.keywords || [])].join(' '));
   const blocksWithIds = withArticlePhoto(article.slug, withDekinaiSoudan(withIds(article.blocks)));
-  const toc = renderToc(blocksWithIds);
+  const toc = renderUnpanAnnai(article, all) + renderToc(blocksWithIds);
   const firstH2 = blocksWithIds.findIndex((b) => b.type === 'h2');
   const firstP = firstH2 >= 0 ? firstH2 : blocksWithIds.findIndex((b) => b.type !== 'lead');
   const jisha = jishaFor(article);
@@ -975,7 +1080,7 @@ function renderArticlePage(article, all = [], pillar = null) {
   const ctaAt = blocksWithIds.findIndex((b) => b.type === 'cta');
   const jishaI = jisha ? jishaAt(blocksWithIds, jisha) : -1;
   const bodyBlocks = blocksWithIds
-    .map((b, i) => (i === firstP && toc ? toc + '\n' : '') + (douga && i === ctaAt ? renderDouga(douga, article.slug) + '\n' : '') + (jisha && jishaI < 0 && i === ctaAt ? renderJisha(jisha, article.slug) + '\n' : '') + renderBlock(b, regularCare) + (jisha && i === jishaI ? '\n' + renderJisha(jisha, article.slug) : ''))
+    .map((b, i) => (i === firstP && toc ? toc + '\n' : '') + (douga && i === ctaAt ? renderDouga(douga, article.slug) + '\n' : '') + (jisha && jishaI < 0 && i === ctaAt ? renderJisha(jisha, article.slug) + '\n' : '') + renderBlock(b, { regularCare, shigoto: shigotoOf(article), shi: kijiShi(article) }) + (jisha && i === jishaI ? '\n' + renderJisha(jisha, article.slug) : ''))
     .join('\n') + (douga && ctaAt < 0 ? renderDouga(douga, article.slug) : '')
     + (jisha && jishaI < 0 && ctaAt < 0 ? renderJisha(jisha, article.slug) : '');
   const dateStr = article.publishDate;
@@ -995,7 +1100,7 @@ function renderArticlePage(article, all = [], pillar = null) {
 </main>
 <div class="article-footer wrap">
   ${renderDaihyo()}
-  ${pillar ? `<div class="to-pillar"><b>この地域のまとめ</b><a href="/${esc(pillar.basePath || 'blog')}/${esc(pillar.slug)}/">${esc(pillar.title)}</a></div>` : ''}
+  ${pillar ? `<div class="to-pillar"><b>この仕事のまとめ</b><a href="/${esc(pillar.basePath || 'blog')}/${esc(pillar.slug)}/">${esc(pillar.title)}</a></div>` : ''}
   ${renderRelated(article, all)}
   <p class="related"><a href="/blog/">← ブログ一覧へ戻る</a></p>
 </div>`;
@@ -1005,6 +1110,7 @@ function renderArticlePage(article, all = [], pillar = null) {
     canonical: articleUrl(article.slug),
     ogType: 'article',
     extraHead: jsonLd(article) + (douga ? '\n' + dougaLd(douga, article.slug) + '\n' + DOUGA_SCRIPT : ''),
+    shigoto: shigotoOf(article),
     // SNSに貼ったとき出る絵は、題を焼き込んだ ogImage を優先する。
     // 見出しの背景（heroImage）は題なしの絵なので、無ければそちらで代用する。
     ogImage: article.ogImage || article.heroImage
@@ -1019,16 +1125,18 @@ function renderArticlePage(article, all = [], pillar = null) {
 // 枝葉の記事は、1本ずつでは大きい語に届かない。
 // 話題の中心になる1枚を置き、そこへ全記事から繋いで束にする。
 // 記事一覧の部分は**毎回作り直す**ので、記事が増えても柱が古くならない。
-// articleMatch：題名に含む言葉で束ねる（2026-10-23 アンカー固定）。
-// 物置の記事のうち「アンカー」の記事だけを、物置の柱ではなくこちらへ。
-const matchesPillar = (p, a) => !!p.articleMatch && (a.title || '').includes(p.articleMatch);
-
+// どの記事がどのまとめに入るかは scripts/shigoto.mjs が決める（2026-12-27）。
+// 前は柱の JSON の articleCategories と、記事の JSON の category（AIが付ける）を突き合わせていた。
+// articleCategories が空の買い物代行のまとめに239本の記事が全部並び、庭まわりの記事54本が空き家のまとめに入っていた
 function pillarArticles(pillar, articles) {
-  if (pillar.articleMatch) return articles.filter((a) => matchesPillar(pillar, a));
-  const only = pillar.articleCategories;
-  return only && only.length
-    ? articles.filter((a) => only.includes(a.category))
-    : articles;
+  return articles.filter((a) => pillarSlugOf(a) === pillar.slug);
+}
+
+// まとめの更新日：本文を直した日か、いちばん新しい記事が加わった日の、新しいほう。
+// 前は組み立てた日（＝毎日「今日」）を出していた。中身が変わっていないのに日付だけ進むので、やめた（2026-12-27）
+function pillarKoushin(pillar, articles) {
+  return [pillar.updatedDate, pillar.publishDate, ...pillarArticles(pillar, articles).map((a) => a.publishDate)]
+    .filter(Boolean).sort().pop();
 }
 
 function renderPillarBody(pillar, all) {
@@ -1066,14 +1174,14 @@ function renderPillarPage(pillar, articles) {
   const douga = dougaFor(pillar, { jidou: false });
   const pCta = pb.findIndex((b) => b.type === 'cta');
   const body = pb
-    .map((b, i) => (i === pFirst && ptoc ? ptoc + '\n' : '') + (douga && i === pCta ? renderDouga(douga, pillar.slug) + '\n' : '') + renderBlock(b))
+    .map((b, i) => (i === pFirst && ptoc ? ptoc + '\n' : '') + (douga && i === pCta ? renderDouga(douga, pillar.slug) + '\n' : '') + renderBlock(b, { shigoto: shigotoOfPillar(pillar.slug) }))
     .join('\n') + (douga && pCta < 0 ? renderDouga(douga, pillar.slug) : '');
   const bodyHtml = `${renderHero({
     cat: 'まとめ',
     title: esc(pillar.title),
-    meta: `更新日: ${esc(new Date().toISOString().slice(0, 10))}`,
+    meta: `更新日: ${esc(pillarKoushin(pillar, articles))}`,
     bg: pillar.heroImage || '',
-    kyara: KYARA_BY_PILLAR[pillar.slug] || kyaraForCategory((pillar.articleCategories || [])[0]),
+    kyara: KYARA_BY_PILLAR[pillar.slug] || 'front',
   })}
 <main>
   <div class="wrap">
@@ -1092,6 +1200,7 @@ function renderPillarPage(pillar, articles) {
     ogType: 'article',
     extraHead: jsonLd(pillar) + (douga ? '\n' + dougaLd(douga, pillar.slug) + '\n' + DOUGA_SCRIPT : ''),
     ogImage: pillar.ogImage || pillar.heroImage ? `${SITE_URL}${pillar.ogImage || pillar.heroImage}` : '',
+    shigoto: shigotoOfPillar(pillar.slug),
     bodyHtml,
   });
 }
@@ -1160,7 +1269,7 @@ function renderServiceIndex(groups, pillars) {
   <h2 id="${esc(g.title)}">${esc(g.title)}</h2>
   <p>${esc(g.note)}</p>
   <div class="table-wrap cols-2"><table><thead><tr><th>やること</th><th>料金</th></tr></thead><tbody>
-    ${g.services.map((s) => `<tr><td>${esc(s.title)}${s.link ? ` <a href="${esc(s.link)}">くわしく</a>` : ''}<br><span class="svc-desc">${esc(s.desc)}</span></td><td>${esc(s.price)}</td></tr>`).join('\n    ')}
+    ${g.services.map((s) => `<tr><td>${esc(s.title)}${s.link ? ` <a class="kuwashiku" href="${esc(s.link)}">くわしく</a>` : ''}<br><span class="svc-desc">${esc(s.desc)}</span></td><td>${esc(s.price)}</td></tr>`).join('\n    ')}
   </tbody></table></div>`).join('\n');
 
   const nav = pillars.length ? `
@@ -1174,7 +1283,7 @@ function renderServiceIndex(groups, pillars) {
   const bodyHtml = `${renderHero({
     cat: 'サービス',
     title: 'できることと料金｜富士市の便利屋フッ軽',
-    meta: '草むしり8,000円〜／家具の組み立て8,000円〜／物置の設置・解体15,000円〜／不用品の運搬・まだ使えるものの引き取り5,000円〜',
+    meta: '草むしり8,000円〜／家具の組み立て8,000円〜／家具・家電の運搬8,000円〜／物置の設置・解体15,000円〜／不用品の運搬・まだ使えるものの引き取り5,000円〜',
     kyara: 'mitsumori',
   })}
 <main>
@@ -1202,6 +1311,7 @@ function renderServiceIndex(groups, pillars) {
     <h2 id="faq">よくいただくご質問</h2>
     <div class="faq">${SERVICE_FAQ.map(([q, a]) => `<div class="faq-item"><p class="faq-q"><span class="qa">Q.</span> ${esc(q)}</p><p class="faq-a"><span class="qa">A.</span> ${esc(a)}</p></div>`).join('')}</div>
     <div class="note"><b>手放したいものについて</b><p><b>まだ使えるものは引き取ります</b>（古物商許可）。ごみとして出すぶんは、<b>許可を持つ回収業者と一緒に</b>片付けます。フッ軽が間に入って段取りしますので、業者を別に探していただく必要はありません。ご自身で出される場合は、<b>自治体での出し方をご案内します</b>。迷ったらLINEでご相談ください。</p></div>
+    ${renderCta({ heading: 'どれに当たるか分からなくても、写真1枚で大丈夫です', sub: '頼めるかどうかと、おおよその金額をお答えします。' }, { shigoto: 'sogo', ichiran: false })}
   </div>
 </main>
 <div class="article-footer wrap">
@@ -1262,7 +1372,7 @@ function renderIndexPage(articles, pillars = []) {
       <h2>仕事ごとのまとめ</h2>
       <ul>
         ${tile(SVC_PATH, 'できることと料金', 'mitsumori')}
-        ${pillars.map((p) => tile(`/${esc(p.basePath || 'blog')}/${esc(p.slug)}/`, esc(p.navTitle || p.title.split('｜')[0]), KYARA_BY_PILLAR[p.slug] || kyaraForCategory((p.articleCategories || [])[0]))).join('\n        ')}
+        ${pillars.map((p) => tile(`/${esc(p.basePath || 'blog')}/${esc(p.slug)}/`, esc(p.navTitle || p.title.split('｜')[0]), KYARA_BY_PILLAR[p.slug] || 'front')).join('\n        ')}
       </ul>
     </nav>` : ''}
     <ul class="index-list">
@@ -1304,7 +1414,7 @@ function render404Page(pillars = []) {
         ${pillars.map((p) => `<li><a href="/${esc(p.basePath || 'blog')}/${esc(p.slug)}/">${esc(p.navTitle || p.title.split('｜')[0])}</a></li>`).join('\n        ')}
       </ul>
     </nav>` : ''}
-    <div class="cta-box">
+    <div class="cta-box" data-basho="waku">
       <p class="cta-heading">ご相談は公式LINEへ</p>
       <p class="cta-sub">写真を1枚送っていただければ、お見積りをお出しします。</p>
       <div class="cta-buttons">
@@ -1347,7 +1457,7 @@ function buildSitemap(articles, pillars = []) {
     { loc: `${SITE_URL}/autoblog`, priority: '0.7', lastmod: '2026-11-20' },
     // HP制作の記事と一覧 /web/（手作りの benriya-homepage.html も含む）。build-web.mjs が数える
     ...webSitemapEntries(),
-    ...pillars.map((p) => ({ loc: pageUrl(p.basePath || 'blog', p.slug), priority: '0.9', lastmod: hiduke(p) })),
+    ...pillars.map((p) => ({ loc: pageUrl(p.basePath || 'blog', p.slug), priority: '0.9', lastmod: pillarKoushin(p, articles) || saishin })),
     ...articles.map((a) => ({ loc: articleUrl(a.slug), priority: '0.7', lastmod: hiduke(a) })),
   ];
   const body = urls
@@ -1399,6 +1509,10 @@ ${MARK_E}`;
   return true;
 }
 
+// 仕事ごとのまとめを並べる順。ここに無いまとめは、いちばん後ろに付く
+const NARABI = ['hikkoshi-unpan', 'katazuke', 'kusakari', 'monooki', 'kagu-kumitate', 'senjo', 'akiya', 'monooki-anchor', 'fuji-unpan-kaitori-guide', 'fuji-gomi-dashikata', 'kaimono'];
+const narabi = (slug) => (NARABI.includes(slug) ? NARABI.indexOf(slug) : NARABI.length);
+
 function main() {
   if (!fs.existsSync(DIST_DIR)) {
     console.error('[build-blog] dist/ が見つかりません。先に `vite build` を実行してください。');
@@ -1425,6 +1539,8 @@ function main() {
       console.error(`[build-blog] 必須フィールド不足: ${f}（slug/title/metaDescription/blocksが必要）`);
       process.exit(1);
     }
+    // 見出しの札・関連記事・一覧に出す分類は、記事の JSON の category ではなく、題名から決めた仕事の名前
+    a.category = bunruiOf(a);
     articles.push(a);
   }
 
@@ -1432,10 +1548,16 @@ function main() {
   const pillars = fs.existsSync(PILLAR_DIR)
     ? fs.readdirSync(PILLAR_DIR).filter((f) => f.endsWith('.json'))
         .map((f) => JSON.parse(fs.readFileSync(path.join(PILLAR_DIR, f), 'utf8')))
+        // 並べる順（2026-12-27）。前はファイルの名前順で、ごみの出し方がいちばん前に来ていた
+        .sort((x, y) => narabi(x.slug) - narabi(y.slug))
     : [];
-  const pillarFor = (a) =>
-    pillars.find((p) => matchesPillar(p, a))
-    || pillars.find((p) => (p.articleCategories || []).includes(a.category)) || null;
+  const pillarFor = (a) => pillars.find((p) => p.slug === pillarSlugOf(a)) || null;
+  // 案内先のまとめが実在するか（shigoto.mjs に新しい名前を足して、柱を作り忘れたときに止める）
+  const nai = [...new Set(articles.map(pillarSlugOf))].filter((s) => s && !pillars.some((p) => p.slug === s));
+  if (nai.length) {
+    console.error(`[build-blog] まとめのページがありません: ${nai.join(', ')}（scripts/shigoto.mjs の pillar と content/pillar の slug をそろえてください）`);
+    process.exit(1);
+  }
 
   fs.mkdirSync(BLOG_OUT_DIR, { recursive: true });
 

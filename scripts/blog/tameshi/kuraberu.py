@@ -7,9 +7,10 @@
 
 見るもの：整形（seikei）の結果がちがう記事（ねらった直しだけか、全部読む）／新しい道具だけが出す check() の指摘（0でないと、毎日の記事が落ちる）
 """
-import importlib.util, json, glob, sys, os, copy
+import importlib.util, json, glob, sys, os, copy, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
+os.environ["FUKKARU_STATE"] = tempfile.mkdtemp()      # 試しの記録を、本物の記録（~/fukkaru/blog/_ログ.txt。管制に出る）に混ぜない
 import blog as new
 if len(sys.argv) < 2:
     print('古い道具（直す前の blog.py）の場所を渡してください'); sys.exit(1)

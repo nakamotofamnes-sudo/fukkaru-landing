@@ -15,6 +15,7 @@ import sys
 import tempfile
 from pathlib import Path
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+os.environ["FUKKARU_STATE"] = tempfile.mkdtemp()      # 試しの記録を、本物の記録（~/fukkaru/blog/_ログ.txt。管制に出る）に混ぜない
 import blog as m
 
 machigai = 0

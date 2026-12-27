@@ -61,7 +61,7 @@ const Hero: React.FC = () => {
             <span className="inline-block">富士市の便利屋（なんでも屋）、</span>フッ軽が安全に片づけます。
           </p>
 
-          <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex flex-col gap-3 sm:flex-row" data-basho="hero">
             <a href="https://lin.ee/Bh5gFU6" className="btn btn-line btn-lg w-full sm:w-auto">
               <MessageCircle size={18} />
               LINEで無料相談・見積もり

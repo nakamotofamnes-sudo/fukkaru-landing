@@ -354,6 +354,10 @@ const Yoyaku: React.FC = () => {
               <div className="mt-5">
                 <h2 className="text-[19px]">場所と、いまの様子を教えてください</h2>
                 <Erabu label="市" list={SHI} value={f.shi} onChange={(v) => set('shi', v)} />
+                {/* 2026-12-27：4市の外の記事からも来るようになったので、HPのよくある質問と同じ言い方で添える */}
+                <p className="mt-2 text-[13px] leading-[1.7] text-ink-500">
+                  <Kugiri text="伺うときの出張費は、富士市・富士宮市・静岡市・沼津市なら無料です。それ以外の地域は、ご相談ください。" ato="、。" />
+                </p>
                 <label className="mt-6 block">
                   <span className="text-[15px] font-bold text-ink-900">町名</span>
                   <span className="mt-0.5 block text-[13px] leading-[1.7] text-ink-500">

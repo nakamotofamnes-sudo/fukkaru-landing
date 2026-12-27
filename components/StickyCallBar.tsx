@@ -25,6 +25,7 @@ const StickyCallBar: React.FC = () => {
 
   return (
     <div
+      data-basho="obi"
       className={`fixed inset-x-0 bottom-0 z-50 flex border-t border-hairline bg-surface transition-transform duration-300 md:hidden ${
         isVisible ? 'translate-y-0' : 'translate-y-full'
       }`}

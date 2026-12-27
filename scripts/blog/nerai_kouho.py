@@ -1,7 +1,7 @@
 """狙いの候補を、検索の数字から拾う（2026-12-19 中元さん「その形で直して下さい」）。
 
-**記事を書く道具は、もう記事がある狙いを新しく書かない**（同じ問いの記事が並ばないように。blog.py の nerai_kaburi_yokeru）。
-12/19 の時点で、狙い.txt の105行は全部もう記事があるので、狙いを足さないかぎり、10時・16時も書き直しになる。
+**記事を書く道具は、もう記事がある狙いを新しく書かない**（同じ問いの記事が並ばないように）。
+2026-12-27 からは、記事の無い狙いでも、頭に ◎ があるか、実際に検索されている言葉のときだけ書く（blog.py の「待つ回」）。
 この道具は、実際に検索された言葉のうち、**答えている記事が無いもの**を並べる。
 **狙い.txt に足すかどうかは、中元さんが決める**（ここでは足さない。許認可の線にかかる言葉もあるため）。
 
@@ -44,19 +44,29 @@ def _bi(s: str) -> set[str]:
     return {s[i:i + 2] for i in range(len(s) - 1)}
 
 
-CHIIKI = m.AREAS + ["熱海市", "伊東市", "伊豆市", "伊豆の国市", "函南町", "長泉町", "小山町"]
+CHIIKI = sorted(m.CHIMEI, key=len, reverse=True)       # 長い名前から見る（「富士宮」を「富士」と読まない）
+_YOSO = re.compile(r"[一-龥ぁ-んァ-ヶ]{1,5}[市町村](?=[\s　]|$)")
 
 
 def _service(q: str) -> str:
     """見本の1行のサービスの欄：言葉から地名と空白だけ外す（助詞は外さない。「なんでも屋」が「なん屋」になる）"""
-    s = re.sub("|".join(map(re.escape, sorted(CHIIKI + ["静岡県", "静岡"], key=len, reverse=True))), "", q)
+    s = re.sub("|".join(map(re.escape, sorted(CHIIKI + ["静岡県"], key=len, reverse=True))), "", q)
     s = re.sub("|".join(re.escape(c[:-1]) for c in CHIIKI if len(c) > 2), "", s)
     return re.sub(r"[\s　]+", " ", s).strip()
 
 
+def _yoso(q: str) -> bool:
+    """一覧に無い、よその市・町の言葉か（富士見市・富士吉田市など。フッ軽の狙いの候補にしない）"""
+    return bool(_YOSO.search(re.sub("|".join(map(re.escape, CHIIKI)), "", q)))
+
+
 def _chiiki(q: str) -> str:
+    """見本の1行の市の欄。言葉に市の名前が無ければ、富士市"""
     for a in CHIIKI:
-        if a in q or a[:-1] in q:
+        if m.chimei_aru(a, q):
+            return a
+    for a in CHIIKI:                  # 「富士宮草刈り」のように、空白なしで続く形（長い名前から見る）
+        if a.endswith("市") and a[:-1] in q and "静岡県" not in q:
             return a
     return "富士市"
 
@@ -118,6 +128,8 @@ def main() -> int:
     for q, k in kouho:
         if any(p.startswith("/web/") for p in k["pages"]):
             continue           # HP制作の記事（11時の別枠）の言葉。便利屋の狙いではない
+        if _yoso(q):
+            continue
         key = "".join(sorted(re.split(r"[\s　]+", q.strip())))
         if key in mita:
             continue
@@ -127,7 +139,7 @@ def main() -> int:
     L = ["# 狙いの候補（検索された言葉のうち、答えている記事が無いもの）",
          "",
          "%s〜%s の Google 検索（サーチコンソール）から、道具が拾いました（%s）。" % (start, end, date.today()),
-         "**狙いに足すかどうかは、中元さんが決めてください。**足すときは `scripts/blog/狙い.txt` に「サービス:地域:検索語」の形で1行。",
+         "**狙いに足すかどうかは、中元さんが決めてください。**足すときは `scripts/blog/狙い.txt` に「◎サービス:地域:検索語」の形で1行（頭の ◎ が「書いてよい」の印。前の新しい記事から3日あいた回に書きます）。",
          "下の「足すときの1行（見本）」は、そのまま貼る前に、サービスの言い方を直してください（言葉をそのまま使うと、ぎこちない題名になります）。",
          "★ の付いた言葉は、ごみ・回収・処分にかかわります。フッ軽が自分で集める・処分するとは書けないので、狙いにするなら書き方を先に決めます。",
          "",
@@ -139,7 +151,7 @@ def main() -> int:
         L.append("| %s%s | %d | %d | `%s`（%.0f位） | %s |" % (
             "★ " if _GOMI.search(q) else "", q, k["hyoji"], k["click"], page, juni,
             "（記事より、このページを直すほうが効く。もう10位以内）" if top
-            else "`%s:%s:%s`" % (_service(q)[:20], _chiiki(q), q)))
+            else "`%s%s:%s:%s`" % (m.NERAI_SHIRUSHI, _service(q)[:20], _chiiki(q), q)))
     if not out:
         L.append("| （ありませんでした） | | | | |")
     L += ["", "（%d 語。表示 %d 回未満・社名・もう記事や狙いがある言葉は並べていません）" % (len(out), a.min)]
