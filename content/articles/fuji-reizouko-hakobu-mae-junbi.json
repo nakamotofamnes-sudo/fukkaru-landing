@@ -1,21 +1,4 @@
 {
-  "_takuwae": {
-    "shirabeta": "2026-12-27",
-    "riyuu": "日立・三菱電機・シャープの案内を原文で確かめて人が書いた",
-    "dedokoro": [
-      "https://kadenfan.hitachi.co.jp/support/rei/q_a/a41.html",
-      "https://kadenfan.hitachi.co.jp/support/rei/q_a/a56.html",
-      "https://kadenfan.hitachi.co.jp/support/rei/q_a/a09.html",
-      "https://kadenfan.hitachi.co.jp/support/rei/q_a/a47.html",
-      "https://kadenfan.hitachi.co.jp/support/rei/q_a/a77.html",
-      "https://www.mitsubishielectric.co.jp/club-me/howto/memo/2003/index.html",
-      "https://jp.sharp/support/advice/refrigerator/move_b2.html"
-    ],
-    "suuji": [
-      "2人"
-    ],
-    "e": "an unplugged two-door refrigerator with its door left open in a tidy Japanese kitchen, folded towels on the floor in front of it, moving day morning, no people"
-  },
   "slug": "fuji-reizouko-hakobu-mae-junbi",
   "title": "冷蔵庫を運ぶ前の日にすること｜電源・水抜き・寝かせてよいか【富士市】",
   "metaDescription": "冷蔵庫を運ぶ前に、電源はいつ抜くか、水抜きはどうするか、寝かせて積んでよいかを、日立・三菱電機・シャープの案内からまとめました。着いてから電源を入れる時期と、富士市で冷蔵庫1点を運ぶ料金の目安（8,000円〜）も分かります。",
@@ -219,5 +202,9 @@
       "heading": "冷蔵庫と、通り道の写真を送ってください",
       "sub": "1点だけでもお受けします。LINEの写真でのお見積りは無料です。"
     }
-  ]
+  ],
+  "publishDate": "2026-12-30",
+  "updatedDate": "2026-12-30",
+  "ogImage": "/blog/fuji-reizouko-hakobu-mae-junbi.jpg",
+  "heroImage": "/blog/fuji-reizouko-hakobu-mae-junbi-bg.jpg"
 }
