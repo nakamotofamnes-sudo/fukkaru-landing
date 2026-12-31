@@ -439,6 +439,110 @@
           "施工写真で「仕上がりの確かさ」を見せる"
         ]
       ]
+    },
+    {
+      "type": "photo",
+      "src": "/jisseki/bakkon-sankyaku.jpg",
+      "alt": "三本の脚の台から、赤いチェーンブロックを下げたところ",
+      "caption": "フッ軽の作業例。切り株の上に三本脚の台を立て、チェーンブロック（鎖で少しずつ引き上げる道具）で引き上げて抜きました。",
+      "articles": [
+        [
+          "fuji-shi-bakon-kyukabu-benriya-ryokin-shiruyou",
+          "富士市での切り株抜根（抜根）料金と作業内容"
+        ]
+      ]
+    },
+    {
+      "type": "photo",
+      "src": "/jisseki/bakkon-obi.jpg",
+      "alt": "まわりを掘った切り株に帯を回し、フックでチェーンにつないだところ",
+      "caption": "フッ軽の作業例（ほかの現場の写真です）。まわりを掘ると、切り株から細い根が四方に伸びていました。帯とチェーンをかけ、引き上げて抜いた現場です。根の太さと張り方で、かかる手間が変わります。",
+      "articles": [
+        [
+          "fujinomiya-kirikabu-bakkon-benriya",
+          "富士宮市での切り株抜根、料金の目安と変動要因"
+        ]
+      ]
+    },
+    {
+      "type": "ba",
+      "before": "/jisseki/bakkon-horu.jpg",
+      "after": "/jisseki/bakkon-obi.jpg",
+      "beforeAlt": "切り株のまわりの土を、スコップで掘っているところ",
+      "afterAlt": "まわりを掘った切り株に帯を回し、フックでチェーンにつないだところ",
+      "beforeLabel": "まわりを掘る",
+      "afterLabel": "帯とチェーンをかける",
+      "caption": "フッ軽の作業例（ほかの現場の写真です）。スコップでまわりの土を掘り、根が見えてきたところで切り株に帯を回し、チェーンをかけて引き上げ、抜きました。",
+      "articles": [
+        [
+          "kirikabu-nuku-shizuoka-benriya",
+          "切り株を自分で抜くのは「大変」？その理由とリスク"
+        ],
+        [
+          "numazu-bakkon-bouzosheet-niwa-kaizen",
+          "【沼津市】庭の抜根・防草シート敷設：当日の作業の流れ"
+        ]
+      ]
+    },
+    {
+      "type": "photo",
+      "src": "/jisseki/bakkon-obi.jpg",
+      "alt": "まわりを掘った切り株に帯を回し、フックでチェーンにつないだところ",
+      "caption": "フッ軽の作業例。木を切ったあとに残った切り株のまわりを掘り、帯とチェーンをかけて抜きました。抜根は1株9,000円〜で、伐採とは別のお見積りです。くわしくは[富士市の切り株抜根の記事](/blog/fuji-shi-bakon-kyukabu-benriya-ryokin-shiruyou/)へ。",
+      "articles": [
+        [
+          "fuji-ki-batsudai-benriya-erabikata",
+          "伐採以外の困りごとも、フッ軽合同会社にご相談ください"
+        ],
+        [
+          "fuji-shi-ki-no-batsu-sai-benriya-erabikata",
+          "富士市での木の伐採・剪定の料金目安と、料金が変わる理由"
+        ]
+      ]
+    },
+    {
+      "type": "photo",
+      "src": "/jisseki/bakkon-obi.jpg",
+      "alt": "まわりを掘った切り株に帯を回し、フックでチェーンにつないだところ",
+      "caption": "フッ軽の作業例（ほかの現場の写真です）。木を切ったあとに残った切り株のまわりを掘り、帯とチェーンをかけて抜きました。抜根は1株9,000円〜で、伐採とは別のお見積りです。くわしくは[富士宮市の切り株抜根の記事](/blog/fujinomiya-kirikabu-bakkon-benriya/)へ。",
+      "articles": [
+        [
+          "fujinomiya-ki-batsudai-benriya",
+          "富士宮市での木の伐採料金と、料金が変わる理由"
+        ],
+        [
+          "fujinomiya-kinobatsudai-nagare-benriya",
+          "伐採費用が変わる「3つのポイント」"
+        ]
+      ]
+    },
+    {
+      "type": "photo",
+      "src": "/jisseki/bakkon-obi.jpg",
+      "alt": "まわりを掘った切り株に帯を回し、フックでチェーンにつないだところ",
+      "caption": "フッ軽の作業例（ほかの現場の写真です）。木を切ったあとに残った切り株のまわりを掘り、帯とチェーンをかけて抜きました。抜根は1株9,000円〜で、伐採とは別のお見積りです。くわしくは[静岡市の切り株抜根の記事](/blog/kirikabu-nuku-shizuoka-benriya/)へ。",
+      "articles": [
+        [
+          "shizuoka-batsusai-mitsumori-guide",
+          "木の伐採費用、どう決まる？見積もりで確認したいポイント"
+        ]
+      ]
+    },
+    {
+      "type": "photo",
+      "src": "/jisseki/bakkon-obi.jpg",
+      "alt": "まわりを掘った切り株に帯を回し、フックでチェーンにつないだところ",
+      "caption": "フッ軽の作業例（ほかの現場の写真です）。切り株のまわりを掘り、帯とチェーンをかけて抜きました。根の太さと張り方で、かかる手間が変わります。",
+      "articles": [
+        [
+          "shizuoka-kusakari-benriya-fukka",
+          "「草刈り」以外のお庭のお困りごともご相談ください"
+        ],
+        [
+          "numazu-akiya-kusakari-ryokin-uchiwake",
+          "追加料金が発生するケースとその理由"
+        ]
+      ]
     }
   ],
   "videos": [
