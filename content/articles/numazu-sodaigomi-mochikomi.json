@@ -1,25 +1,4 @@
 {
-  "_takuwae": {
-    "shirabeta": "2026-12-27",
-    "riyuu": "沼津市のページを原文で確かめて人が書いた",
-    "dedokoro": [
-      "https://www.city.numazu.shizuoka.jp/kurashi/sumai/gomi/dashikata/mochikomi.htm",
-      "https://www.city.numazu.shizuoka.jp/faq/answer/gomi/seikatu_05_06.htm",
-      "https://www.city.numazu.shizuoka.jp/faq/answer/hikkoshi/seikatu_05_05.htm",
-      "https://www.city.numazu.shizuoka.jp/kurashi/sumai/gomi/jiten/so.htm",
-      "https://www.city.numazu.shizuoka.jp/kurashi/sumai/gomi/jiten/ma.htm",
-      "https://www.city.numazu.shizuoka.jp/kurashi/sumai/gomi/dashikata/koreisha.htm",
-      "https://www.city.numazu.shizuoka.jp/kurashi/sumai/gomi/nocollect/tvnado.htm"
-    ],
-    "suuji": [
-      "1,240円",
-      "620円",
-      "2,480円",
-      "2人",
-      "3人"
-    ],
-    "e": "an old wooden chest of drawers and a taken-apart bed frame leaning on the wall in a quiet Japanese entrance hall, a measuring tape on top, no people, no vehicles"
-  },
   "slug": "numazu-sodaigomi-mochikomi",
   "title": "沼津市の粗大ごみの持ち込み｜手数料は車の積載量、ソファやベッドは解体が原則",
   "metaDescription": "沼津市で粗大ごみを清掃プラントへ持ち込むときの、市に払う手数料、受付の曜日と時間、持ち込めない物を、市のページで確かめて表にしました。ソファ・マットレス・布団の分け方、解体や運び出しができないときの頼み方も分かります。",
@@ -230,5 +209,9 @@
       "heading": "片付けたい家具と、通り道の写真を送ってください",
       "sub": "解体や移動ができるか、いくらになるかをお答えします。LINEの写真でのお見積りは無料です。"
     }
-  ]
+  ],
+  "publishDate": "2027-01-02",
+  "updatedDate": "2027-01-02",
+  "ogImage": "/blog/numazu-sodaigomi-mochikomi.jpg",
+  "heroImage": "/blog/numazu-sodaigomi-mochikomi-bg.jpg"
 }
